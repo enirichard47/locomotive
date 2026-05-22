@@ -193,14 +193,13 @@ export default function Merch() {
                   className={`group relative ${idx % 2 === 1 ? "md:mt-40" : ""}`}
                 >
                   {collection.comingSoon ? (
-                    <div className="block relative aspect-[3/4] overflow-hidden bg-gray-50 mb-10 cursor-default">
+                    <div style={{ backgroundColor: "#fff", borderColor: "#e5e7eb" }} className="block relative aspect-[3/4] overflow-hidden mb-10 cursor-default preserve-white">
                       <img
                         src={collection.image}
                         alt={collection.name}
                         className={`absolute inset-0 h-full w-full object-cover transition-transform duration-1000 ${collection.comingSoon ? "grayscale" : ""}`}
                       />
                       <div className="absolute inset-0 bg-black/5" />
-                      
                       <div className="absolute inset-0 flex items-center justify-center">
                         <span className="px-8 py-3 bg-white/90 backdrop-blur-sm text-[10px] font-bold uppercase tracking-[0.4em] text-orange-600">
                           Coming Soon
@@ -208,7 +207,7 @@ export default function Merch() {
                       </div>
                     </div>
                   ) : (
-                    <Link to={collection.path} className="block relative aspect-[3/4] overflow-hidden bg-gray-50 mb-10">
+                    <Link to={collection.path} style={{ backgroundColor: "#fff", borderColor: "#e5e7eb" }} className="block relative aspect-[3/4] overflow-hidden mb-10 preserve-white">
                       <img
                         src={collection.image}
                         alt={collection.name}

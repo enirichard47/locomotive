@@ -135,7 +135,6 @@ export default function CustomMade() {
                 className="text-center relative z-10"
               >
                 <div className="inline-flex items-center gap-4 mb-12">
-                  <span className="text-[11px] font-bold uppercase tracking-[0.6em] text-red-600">The Custom Engine</span>
                   <div className="w-12 h-[1px] bg-red-600/30" />
                 </div>
                 
@@ -150,15 +149,23 @@ export default function CustomMade() {
                   </p>
                 </div>
                 
-                <div className="flex items-center justify-center gap-20">
+                <div className="flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-20">
                   <div className="text-center group">
-                    <span className="block text-[10px] font-bold uppercase tracking-[0.3em] text-gray-500 mb-2 group-hover:text-red-600 transition-colors">Starting At</span>
-                    <span className="font-serif text-5xl italic text-black tracking-tighter">$49</span>
+                    <span className="block text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.28em] sm:tracking-[0.3em] text-gray-500 mb-1 sm:mb-2 group-hover:text-red-600 transition-colors">
+                      Starting At
+                    </span>
+                    <span className="block font-serif text-3xl sm:text-5xl italic text-black tracking-tighter leading-none">
+                      To be announced
+                    </span>
                   </div>
-                  <div className="w-[1px] h-16 bg-gray-300 rotate-12" />
+                  <div className="hidden sm:block w-[1px] h-16 bg-gray-300 rotate-12" />
                   <div className="text-center group">
-                    <span className="block text-[10px] font-bold uppercase tracking-[0.3em] text-gray-500 mb-2 group-hover:text-red-600 transition-colors">Precision</span>
-                    <span className="font-serif text-5xl italic text-black tracking-tighter">Elite</span>
+                    <span className="block text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.28em] sm:tracking-[0.3em] text-gray-500 mb-1 sm:mb-2 group-hover:text-red-600 transition-colors">
+                      Precision
+                    </span>
+                    <span className="block font-serif text-3xl sm:text-5xl italic text-black tracking-tighter leading-none">
+                      Elite
+                    </span>
                   </div>
                 </div>
               </motion.div>
@@ -192,9 +199,9 @@ export default function CustomMade() {
               <form onSubmit={handleGenerate} className="space-y-20">
                 {/* Silhouette Selection */}
                 <div className="space-y-8">
-                  <div className="flex items-center gap-6">
-                    <span className="text-[10px] font-bold text-gray-500 tracking-[0.3em]">01</span>
-                    <h2 className="font-serif text-2xl text-black italic">Select Silhouette</h2>
+                  <div className="flex flex-wrap items-center gap-3 sm:gap-6">
+                    <span className="shrink-0 whitespace-nowrap text-[10px] font-bold text-gray-500 tracking-[0.3em]">01</span>
+                    <h2 className="min-w-0 font-serif text-xl sm:text-2xl text-black italic">Select Silhouette</h2>
                     <div className="flex-1 h-[1px] bg-gray-300" />
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
@@ -218,9 +225,9 @@ export default function CustomMade() {
                 {/* Color and Fit */}
                 <div className="grid md:grid-cols-2 gap-16">
                   <div className="space-y-8">
-                    <div className="flex items-center gap-6">
-                      <span className="text-[10px] font-bold text-gray-500 tracking-[0.3em]">02</span>
-                      <h2 className="font-serif text-2xl text-black italic">Base Color</h2>
+                    <div className="flex flex-wrap items-center gap-3 sm:gap-6">
+                      <span className="shrink-0 whitespace-nowrap text-[10px] font-bold text-gray-500 tracking-[0.3em]">02</span>
+                      <h2 className="min-w-0 font-serif text-xl sm:text-2xl text-black italic">Base Color</h2>
                     </div>
                     <div className="flex flex-wrap gap-4">
                       {[
@@ -247,9 +254,9 @@ export default function CustomMade() {
                   </div>
 
                   <div className="space-y-8">
-                    <div className="flex items-center gap-6">
-                      <span className="text-[10px] font-bold text-gray-500 tracking-[0.3em]">03</span>
-                      <h2 className="font-serif text-2xl text-black italic">Choose Fit</h2>
+                    <div className="flex flex-wrap items-center gap-3 sm:gap-6">
+                      <span className="shrink-0 whitespace-nowrap text-[10px] font-bold text-gray-500 tracking-[0.3em]">03</span>
+                      <h2 className="min-w-0 font-serif text-xl sm:text-2xl text-black italic">Choose Fit</h2>
                     </div>
                     <div className="flex gap-4">
                       {["oversized", "regular", "athletic"].map((f) => (
@@ -273,9 +280,9 @@ export default function CustomMade() {
                 {/* Branding Style and Placement */}
                 <div className="grid md:grid-cols-2 gap-16">
                   <div className="space-y-8">
-                    <div className="flex items-center gap-6">
-                      <span className="text-[10px] font-bold text-gray-500 tracking-[0.3em]">04</span>
-                      <h2 className="font-serif text-2xl text-black italic">Branding Style</h2>
+                    <div className="flex flex-wrap items-center gap-3 sm:gap-6">
+                      <span className="shrink-0 whitespace-nowrap text-[10px] font-bold text-gray-500 tracking-[0.3em]">04</span>
+                      <h2 className="min-w-0 font-serif text-xl sm:text-2xl text-black italic">Branding Style</h2>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                       {["typography", "graphic", "abstract", "minimal"].map((style) => (
@@ -296,9 +303,9 @@ export default function CustomMade() {
                   </div>
 
                   <div className="space-y-8">
-                    <div className="flex items-center gap-6">
-                      <span className="text-[10px] font-bold text-gray-500 tracking-[0.3em]">05</span>
-                      <h2 className="font-serif text-2xl text-black italic">Graphic Placement</h2>
+                    <div className="flex flex-wrap items-center gap-3 sm:gap-6">
+                      <span className="shrink-0 whitespace-nowrap text-[10px] font-bold text-gray-500 tracking-[0.3em]">05</span>
+                      <h2 className="min-w-0 font-serif text-xl sm:text-2xl text-black italic">Graphic Placement</h2>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                       {["chest", "back", "sleeve", "full-print"].map((p) => (
@@ -321,9 +328,9 @@ export default function CustomMade() {
 
                 {/* Design Prompt */}
                 <div className="space-y-8">
-                  <div className="flex items-center gap-6">
-                    <span className="text-[10px] font-bold text-gray-500 tracking-[0.3em]">06</span>
-                    <h2 className="font-serif text-2xl text-black italic">Design Vision</h2>
+                  <div className="flex flex-wrap items-center gap-3 sm:gap-6">
+                    <span className="shrink-0 whitespace-nowrap text-[10px] font-bold text-gray-500 tracking-[0.3em]">06</span>
+                    <h2 className="min-w-0 font-serif text-xl sm:text-2xl text-black italic">Design Vision</h2>
                     <div className="flex-1 h-[1px] bg-gray-300" />
                   </div>
                   <div className="relative group">
@@ -397,8 +404,8 @@ export default function CustomMade() {
                         <h3 className="font-serif text-3xl text-black italic capitalize">Custom {clothingType}</h3>
                       </div>
                       <div className="text-right">
-                        <span className="font-serif text-4xl text-black tracking-tighter">$49</span>
-                        <span className="block text-[10px] font-bold uppercase tracking-widest text-gray-500">Fixed Price</span>
+                        <span className="font-serif text-4xl text-black tracking-tighter">To be announced</span>
+                        <span className="block text-[10px] font-bold uppercase tracking-widest text-gray-500">Release Price</span>
                       </div>
                     </div>
 

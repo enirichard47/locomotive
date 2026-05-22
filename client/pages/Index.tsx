@@ -64,7 +64,7 @@ export default function Index() {
       <Header />
 
       {/* Hero Section */}
-      <section className="relative min-h-[95vh] flex items-center pt-36 lg:pt-20 overflow-hidden bg-white">
+      <section className="relative min-h-[95vh] flex items-center pt-36 lg:pt-20 overflow-hidden bg-white dark:bg-white">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-16 xl:gap-24 items-center">
             {/* Text Side */}
@@ -100,7 +100,7 @@ export default function Index() {
                   </Link>
                   <Link
                     to="/identity-engineering"
-                    className="group inline-flex items-center justify-center px-12 py-5 border border-black/10 text-black font-bold uppercase tracking-[0.3em] text-[10px] transition-all duration-500 hover:bg-black/5 hover:border-black"
+                    className="group inline-flex items-center justify-center px-12 py-5 bg-white text-black border border-black/10 font-bold uppercase tracking-[0.3em] text-[10px] shadow-none transition-all duration-500 hover:bg-black/5 hover:border-black hover:scale-105 dark:bg-zinc-900 dark:text-white dark:border-zinc-600 dark:hover:bg-zinc-800 dark:hover:border-zinc-400"
                   >
                     Custom Design
                   </Link>
@@ -114,17 +114,16 @@ export default function Index() {
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 1.5, ease: [0.22, 1, 0.36, 1] }}
-                className="relative aspect-[4/5] rounded-[2.5rem] overflow-hidden shadow-[0_20px_80px_-20px_rgba(0,0,0,0.1),0_0_50px_-10px_rgba(0,0,0,0.05)] bg-white border border-gray-100 flex items-center justify-center p-12 group"
+                style={{ backgroundColor: "#fff", borderColor: "#e5e7eb" }}
+                className="hero-card-white relative aspect-[4/5] rounded-[2.5rem] overflow-hidden shadow-[0_20px_80px_-20px_rgba(0,0,0,0.1),0_0_50px_-10px_rgba(0,0,0,0.05)] border flex items-center justify-center p-12 group"
               >
-                {/* Studio Spotlight Blend */}
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,0,0,0.03)_0%,rgba(0,0,0,0.01)_50%,transparent_100%)] transition-opacity duration-1000" />
-                <div className="absolute inset-0 bg-gradient-to-t from-gray-50/20 to-transparent" />
-                
-                <img 
-                  src="/hate beanie.jpg" 
-                  alt="Hate Collection Beanie" 
-                  className="relative z-10 w-full h-full object-contain mix-blend-multiply"
-                />
+                <div style={{ backgroundColor: "#fff" }} className="hero-card-inner-white relative z-10 w-full h-full flex items-center justify-center">
+                  <img 
+                    src="/hate beanie.jpg" 
+                    alt="Hate Collection Beanie" 
+                    className="relative z-10 w-full h-full object-contain mix-blend-normal"
+                  />
+                </div>
                 
                 {/* Minimalist Studio Metadata */}
                 <div className="absolute top-10 left-10 text-[8px] font-bold uppercase tracking-[0.5em] text-black/10 z-20">
@@ -146,26 +145,6 @@ export default function Index() {
       </section>
 
 
-
-      {/* Trust Badges */}
-      <section className="py-12 bg-white border-b border-gray-100">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap justify-center items-center gap-x-12 gap-y-8 md:gap-x-24">
-            {[
-              { icon: Zap, text: "AI ASSISTED" },
-              { icon: Palette, text: "SIGNATURE STYLE" },
-              { icon: Package, text: "ELITE QUALITY" },
-              { icon: Globe, text: "WORLDWIDE" },
-            ].map((badge, i) => (
-              <div key={i} className="flex items-center gap-4 group">
-                <badge.icon className="h-4 w-4 text-black/20 transition-colors group-hover:text-[hsl(var(--primary))]" />
-                <span className="text-[9px] uppercase tracking-[0.4em] font-bold text-black/40 group-hover:text-black transition-colors">{badge.text}</span>
-                {i !== 3 && <div className="hidden md:block w-[1px] h-4 bg-gray-100 ml-12 md:ml-24" />}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* Presale Privilege Section */}
       <section className="relative py-32 bg-black overflow-hidden group">
@@ -443,7 +422,7 @@ export default function Index() {
                   className={`${isLarge ? "md:col-span-8" : "md:col-span-4"} group`}
                 >
                   <Link to={collection.path} className="block">
-                    <div className="relative aspect-[4/5] md:aspect-auto md:h-[600px] overflow-hidden bg-gray-50 mb-10 rounded-[2rem] shadow-[0_30px_60px_-15px_rgba(0,0,0,0.1)] transition-all duration-700 group-hover:shadow-[0_50px_100px_-20px_rgba(0,0,0,0.2)] group-hover:-translate-y-4">
+                    <div style={{ backgroundColor: "#fff", borderColor: "#e5e7eb" }} className="relative aspect-[4/5] md:aspect-auto md:h-[600px] overflow-hidden mb-10 rounded-[2rem] shadow-[0_30px_60px_-15px_rgba(0,0,0,0.1)] transition-all duration-700 group-hover:shadow-[0_50px_100px_-20px_rgba(0,0,0,0.2)] group-hover:-translate-y-4 preserve-white">
                       <img
                         src={collection.image}
                         alt={collection.name}

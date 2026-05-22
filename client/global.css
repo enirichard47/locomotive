@@ -6,6 +6,7 @@
 
 @layer base {
   :root {
+    color-scheme: light;
     --background: 0 0% 100%;
     --foreground: 240 10% 3.9%;
     --card: 0 0% 100%;
@@ -38,25 +39,36 @@
   }
 
   .dark {
-    --background: 0 0% 100%;
-    --foreground: 240 10% 3.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
+    color-scheme: dark;
+    --background: 222 47% 6%;
+    --foreground: 210 40% 98%;
+    --card: 222 47% 10%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222 47% 8%;
+    --popover-foreground: 210 40% 98%;
     --primary: 142.1 70.6% 45.3%;
-    --primary-foreground: 144.4 61.4% 95%;
-    --secondary: 240 4.8% 95.9%;
-    --secondary-foreground: 240 5.9% 10%;
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
-    --accent: 240 4.8% 95.9%;
-    --accent-foreground: 240 5.9% 10%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
+    --primary-foreground: 144.4 61.4% 12%;
+    --secondary: 222 33% 16%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 222 33% 16%;
+    --muted-foreground: 215 20% 70%;
+    --accent: 222 33% 16%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 50%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 222 28% 20%;
+    --input: 222 28% 20%;
     --ring: 142.1 70.6% 45.3%;
+
+    --sidebar-background: 222 47% 8%;
+    --sidebar-foreground: 210 40% 98%;
+    --sidebar-primary: 142.1 70.6% 45.3%;
+    --sidebar-primary-foreground: 144.4 61.4% 12%;
+    --sidebar-accent: 222 33% 16%;
+    --sidebar-accent-foreground: 210 40% 98%;
+    --sidebar-border: 222 28% 20%;
+    --sidebar-ring: 142.1 70.6% 45.3%;
+
   }
 }
 
@@ -66,7 +78,69 @@
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground transition-colors duration-300;
+  }
+
+  .dark :is(.bg-white, .bg-white\/90, .bg-white\/80, .bg-white\/70, .bg-white\/50, .bg-gray-50, .bg-gray-100, .bg-neutral-50, .bg-neutral-100, .bg-slate-50, .bg-slate-100) {
+    background-color: hsl(var(--card)) !important;
+  }
+
+  .dark :is(.text-black, .text-gray-900, .text-gray-800, .text-neutral-900, .text-neutral-800, .text-neutral-700) {
+    color: hsl(var(--foreground)) !important;
+  }
+
+  .dark :is(.text-gray-600, .text-gray-500, .text-gray-400, .text-neutral-600, .text-neutral-500, .text-neutral-450, .text-neutral-400) {
+    color: hsl(var(--muted-foreground)) !important;
+  }
+
+  .dark :is(.border-gray-50, .border-gray-100, .border-gray-200, .border-gray-300, .border-neutral-50, .border-neutral-100, .border-neutral-200, .border-neutral-200\/60, .border-neutral-200\/80, .border-white\/5, .border-white\/10, .border-white\/20, .border-white\/30) {
+    border-color: hsl(var(--border)) !important;
+  }
+
+  .dark :is(.bg-gray-50, .bg-gray-100, .bg-neutral-50, .bg-neutral-100, .bg-slate-50, .bg-slate-100) {
+    background-color: hsl(var(--background)) !important;
+  }
+
+  .dark .hero-card-white,
+  .dark .hero-card-inner-white {
+    background-color: #fff !important;
+    border-color: #e5e7eb !important;
+  }
+
+  /* Helper to keep certain UI panels/cards white in both modes */
+  .preserve-white {
+    background-color: #fff !important;
+    border-color: #e5e7eb !important;
+  }
+
+  /* Invoice box: white in light mode, elegant dark in dark mode */
+  .invoice-box {
+    background-color: #fff;
+    border-color: #e5e7eb;
+    color: #111827;
+  }
+
+  .dark .invoice-box {
+    background-color: #0b1220 !important; /* deep navy/charcoal */
+    border-color: #172033 !important;
+    color: #e6eef8 !important; /* soft, readable off-white */
+  }
+
+  .invoice-box .muted {
+    color: #6b7280;
+  }
+
+  .dark .invoice-box .muted {
+    color: #9aa7bf !important;
+  }
+
+  .invoice-box .amount {
+    color: #111827;
+    font-weight: 700;
+  }
+
+  .dark .invoice-box .amount {
+    color: #e6eef8 !important;
   }
 
   :where(p, span, li, h1, h2, h3, h4, h5, h6, a, button, label, td, th) {

@@ -92,12 +92,8 @@ export default function Footer() {
           <p className="text-[10px] text-[hsl(var(--muted-foreground))] uppercase tracking-[0.3em]">
             &copy; {new Date().getFullYear()} Locomotive. All rights reserved.
           </p>
-          <div className="flex gap-10">
-            <span className="text-[10px] text-[hsl(var(--muted-foreground))]/50 uppercase tracking-[0.2em]">Privacy Policy</span>
-            <span className="text-[10px] text-[hsl(var(--muted-foreground))]/50 uppercase tracking-[0.2em]">Terms of Service</span>
-          </div>
         </div>
       </div>
     </footer>
   );
-}
+}

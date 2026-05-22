@@ -7,6 +7,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { ThemeProvider } from "next-themes";
 import { WalletProvider } from "./contexts/WalletContext";
 import { ProtectedRoute, PublicRoute, NonAdminRoute } from "./components/ProtectedRoute";
 import Index from "./pages/Index";
@@ -42,14 +43,15 @@ function ScrollToTop() {
 }
 
 const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <WalletProvider>
-        <BrowserRouter>
-          <ScrollToTop />
-          <Routes>
+  <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange storageKey="locomotive-theme">
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <WalletProvider>
+          <BrowserRouter>
+            <ScrollToTop />
+            <Routes>
             {/* Public routes - only accessible when NOT connected */}
             <Route
               path="/"
@@ -163,11 +165,12 @@ const App = () => (
 
             {/* Catch-all 404 */}
             <Route path="*" element={<NotFound />} />
-          </Routes>
-        </BrowserRouter>
-      </WalletProvider>
-    </TooltipProvider>
-  </QueryClientProvider>
+            </Routes>
+          </BrowserRouter>
+        </WalletProvider>
+      </TooltipProvider>
+    </QueryClientProvider>
+  </ThemeProvider>
 );
 
 const rootElement = document.getElementById("root") as HTMLElement & { _root?: any };

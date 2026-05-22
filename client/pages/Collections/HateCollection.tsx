@@ -139,7 +139,7 @@ export default function HateCollection() {
                 transition={{ duration: 1.2 }}
                 className="relative"
               >
-                <div className="aspect-[4/5] bg-white p-4 border border-gray-300 shadow-2xl relative z-10 overflow-hidden rounded-sm">
+                <div style={{ backgroundColor: "#fff", borderColor: "#e5e7eb" }} className="aspect-[4/5] p-4 border shadow-2xl relative z-10 overflow-hidden rounded-sm preserve-white">
                   <img src={collectionImage} alt="Hate collection preview" className="w-full h-full object-cover" />
                 </div>
                 {/* Decorative Elements */}
@@ -183,7 +183,8 @@ export default function HateCollection() {
                       price: item.price,
                       image: item.image,
                     })}
-                    className="relative block aspect-[3/4] mb-10 overflow-hidden bg-gray-50"
+                    style={{ backgroundColor: "#fff", borderColor: "#e5e7eb" }}
+                    className="relative block aspect-[3/4] mb-10 overflow-hidden border rounded-sm"
                   >
                     <img src={item.image || collectionImage} alt={item.name} className="h-full w-full object-cover transition-transform duration-1000 group-hover:scale-110" />
                     <div className="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-colors duration-500" />

@@ -104,22 +104,18 @@ const getStatusLabel = (status: OrderStatus) => {
 };
 
 const ORDER_PROGRESS_STEPS: Array<{ key: OrderStatus; label: string }> = [
-  { key: "paid", label: "Payment confirmed" },
-  { key: "processing", label: "Preparing shipment" },
-  { key: "shipped", label: "In transit" },
+  { key: "paid", label: "Payment" },
   { key: "delivered", label: "Delivered" },
 ];
 
 const getOrderProgressIndex = (status: OrderStatus) => {
   switch (status) {
     case "paid":
-      return 0;
     case "processing":
-      return 1;
     case "shipped":
-      return 2;
+      return 0;
     case "delivered":
-      return 3;
+      return 1;
     default:
       return -1;
   }
@@ -481,8 +477,63 @@ export default function Dashboard() {
               </Link>
             </div>
           ) : (
-            <div className="bg-[hsl(var(--card))] border border-[hsl(var(--border))] rounded-2xl overflow-hidden shadow-sm">
-              <div className="overflow-x-auto">
+            <>
+              <div className="md:hidden space-y-4">
+                {filteredOrders.map((order) => (
+                  <button
+                    key={order.id}
+                    type="button"
+                    onClick={() => setSelectedOrder(order)}
+                    className="w-full text-left bg-[hsl(var(--card))] border border-[hsl(var(--border))] rounded-2xl p-4 shadow-sm hover:border-[hsl(var(--primary))] transition-all"
+                  >
+                    <div className="flex items-start gap-4">
+                      <div className="w-14 h-14 bg-[hsl(var(--muted))] rounded-xl flex items-center justify-center overflow-hidden border border-[hsl(var(--border))] flex-shrink-0">
+                        {(() => {
+                          const displayImage = getOrderDisplayImage(order.image, order.itemName, order.collectionName);
+                          if (isImageSource(displayImage)) {
+                            return <img src={displayImage} alt={order.itemName} className="w-full h-full object-cover" />;
+                          }
+                          return <span className="text-2xl">{getOrderFallbackEmoji(order.itemName, order.collectionName)}</span>;
+                        })()}
+                      </div>
+
+                      <div className="min-w-0 flex-1 space-y-3">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="font-bold text-[hsl(var(--foreground))] truncate">{order.itemName}</p>
+                            <p className="text-xs text-[hsl(var(--muted-foreground))] truncate">{order.collectionName}</p>
+                          </div>
+                          <ArrowRight className="w-4 h-4 text-[hsl(var(--muted-foreground))] flex-shrink-0 mt-0.5" />
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2">
+                          <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${getStatusColor(order.status)}`}>
+                            {getStatusIcon(order.status)}
+                            {getStatusLabel(order.status)}
+                          </div>
+                          <span className="text-[10px] font-mono text-[hsl(var(--muted-foreground))] break-all">ID: {order.id}</span>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-3 text-sm">
+                          <div className="rounded-xl bg-[hsl(var(--muted))]/40 border border-[hsl(var(--border))] p-3">
+                            <p className="text-[10px] uppercase tracking-wider text-[hsl(var(--muted-foreground))] mb-1">Date</p>
+                            <p className="text-[hsl(var(--foreground))] text-sm">{formatOrderDateTime(order.createdAt).split(",")[0]}</p>
+                          </div>
+                          <div className="rounded-xl bg-[hsl(var(--muted))]/40 border border-[hsl(var(--border))] p-3">
+                            <p className="text-[10px] uppercase tracking-wider text-[hsl(var(--muted-foreground))] mb-1">Total</p>
+                            <p className="text-[hsl(var(--foreground))] text-sm font-bold">${order.total.toFixed(2)}</p>
+                          </div>
+                        </div>
+
+                        <p className="text-[10px] uppercase tracking-[0.2em] text-[hsl(var(--muted-foreground))]">Tap to view full order details</p>
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+
+              <div className="hidden md:block bg-[hsl(var(--card))] border border-[hsl(var(--border))] rounded-2xl overflow-hidden shadow-sm">
+                <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="bg-[hsl(var(--muted))]/30 border-b border-[hsl(var(--border))]">
@@ -519,7 +570,7 @@ export default function Dashboard() {
                         </td>
                         <td className="px-6 py-5">
                           <p className="text-sm text-[hsl(var(--foreground))]">{formatOrderDateTime(order.createdAt).split(",")[0]}</p>
-                          <p className="text-[10px] font-mono text-[hsl(var(--muted-foreground))]">ID: {order.id.slice(0, 8)}</p>
+                          <p className="text-[10px] font-mono text-[hsl(var(--muted-foreground))]">ID: {order.id}</p>
                         </td>
                         <td className="px-6 py-5">
                           <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${getStatusColor(order.status)}`}>
@@ -541,7 +592,8 @@ export default function Dashboard() {
                   </tbody>
                 </table>
               </div>
-            </div>
+              </div>
+            </>
           )}
         </div>
       </main>
@@ -735,22 +787,22 @@ export default function Dashboard() {
               </div>
 
               {/* Invoice Breakdown */}
-              <div className="border border-neutral-200/50 rounded-2xl p-6 bg-neutral-50/50 space-y-4">
-                <h4 className="text-[10px] font-bold uppercase tracking-[0.25em] text-neutral-400">Invoice Breakdown</h4>
+              <div className="invoice-box border rounded-2xl p-6 space-y-4">
+                <h4 className="text-[10px] font-bold uppercase tracking-[0.25em] muted">Invoice Breakdown</h4>
                 <div className="space-y-3 text-sm">
                   <div className="flex justify-between">
-                    <span className="text-neutral-400 font-serif italic">Subtotal ({selectedOrder.quantity} item(s))</span>
-                    <span className="text-neutral-700 font-semibold">${(selectedOrder.unitPrice * selectedOrder.quantity).toFixed(2)}</span>
+                    <span className="muted font-serif italic">Subtotal ({selectedOrder.quantity} item(s))</span>
+                    <span className="amount font-semibold">${(selectedOrder.unitPrice * selectedOrder.quantity).toFixed(2)}</span>
                   </div>
                   {typeof selectedOrder.redspeed?.deliveryFee === "number" && (
                     <div className="flex justify-between">
-                      <span className="text-neutral-400 font-serif italic">Shipping & Handling</span>
-                      <span className="text-neutral-700 font-semibold">${selectedOrder.redspeed.deliveryFee.toFixed(2)}</span>
+                      <span className="muted font-serif italic">Shipping & Handling</span>
+                      <span className="amount font-semibold">${selectedOrder.redspeed.deliveryFee.toFixed(2)}</span>
                     </div>
                   )}
                   <div className="pt-3 border-t border-neutral-200 flex justify-between items-baseline">
-                    <span className="text-base font-serif font-bold text-neutral-800">Total Amount</span>
-                    <span className="text-2xl font-bold font-serif italic text-[hsl(var(--primary))]">${selectedOrder.total.toFixed(2)}</span>
+                    <span className="text-base font-serif font-bold total-label">Total Amount</span>
+                    <span className="amount text-2xl font-bold font-serif italic">${selectedOrder.total.toFixed(2)}</span>
                   </div>
                 </div>
               </div>

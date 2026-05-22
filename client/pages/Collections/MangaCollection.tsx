@@ -141,7 +141,7 @@ export default function MangaCollection() {
                 transition={{ duration: 1.2 }}
                 className="relative"
               >
-                <div className="aspect-[4/5] bg-white p-4 border border-gray-300 shadow-2xl relative z-10 overflow-hidden rounded-sm">
+                <div style={{ backgroundColor: "#fff", borderColor: "#e5e7eb" }} className="aspect-[4/5] p-4 border shadow-2xl relative z-10 overflow-hidden rounded-sm preserve-white">
                   <img src={collectionImage} alt="Manga collection preview" className="w-full h-full object-cover" />
                 </div>
                 {/* Decorative Elements */}

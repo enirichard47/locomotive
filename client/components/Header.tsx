@@ -2,6 +2,7 @@ import { Link, NavLink } from "react-router-dom";
 import { Bell, Menu, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import ConnectWallet from "./ConnectWallet";
+import ThemeToggle from "./ThemeToggle";
 import { useWallet } from "@/contexts/WalletContext";
 import {
   countUnreadNotifications,
@@ -115,6 +116,7 @@ export default function Header() {
 
           {/* Connect Wallet Button */}
           <div className="hidden md:flex items-center gap-6">
+            <ThemeToggle />
             {isConnected && !canAccessAdmin && (
               <Link
                 to="/notifications"
@@ -130,6 +132,7 @@ export default function Header() {
 
           {/* Mobile Menu Button */}
           <div className="md:hidden flex items-center gap-4">
+            <ThemeToggle />
             {isConnected && !canAccessAdmin && (
               <Link
                 to="/notifications"
