@@ -349,18 +349,15 @@ export const handleConfirmPaidOrder: RequestHandler = async (req, res) => {
   let resolvedSessionId = sessionId;
   let resolvedMetadata = metadata;
 
-  if (!resolvedSessionId || !resolvedMetadata) {
-    const storedSession = await fetchStoredCheckoutSession({ orderId });
-
-    if (storedSession) {
-      if (!resolvedSessionId) {
-        resolvedSessionId = storedSession.session_id;
-      }
-
-      if (!resolvedMetadata) {
-        resolvedMetadata = storedSession.metadata as CheckoutMetadata;
-      }
+  const storedSession = await fetchStoredCheckoutSession({ orderId });
+  if (storedSession) {
+    if (!resolvedSessionId) {
+      resolvedSessionId = storedSession.session_id;
     }
+    resolvedMetadata = {
+      ...resolvedMetadata,
+      ...(storedSession.metadata as CheckoutMetadata),
+    };
   }
 
   if (!resolvedSessionId || !resolvedMetadata) {

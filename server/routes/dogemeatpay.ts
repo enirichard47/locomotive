@@ -415,6 +415,12 @@ export const handleCreateDogemeatSession: RequestHandler = async (req, res) => {
   const redirectUrl = resolveRedirectUrl(publicAppUrl, body?.redirectUrl, orderId);
   const webhookUrl = new URL("/api/webhooks/dogemeatpay", publicAppUrl).toString();
 
+  // Create a copy of the metadata to send to the Dogemeat Pay API that avoids huge base64 strings
+  const dogemeatMetadata = { ...metadata } as Record<string, any>;
+  if (typeof dogemeatMetadata.image === "string" && dogemeatMetadata.image.startsWith("data:image")) {
+    dogemeatMetadata.image = "custom-design-base64";
+  }
+
   const response = await fetch(`${DOGEMEATPAY_API_BASE_URL}/gateway/sessions`, {
     method: "POST",
     headers: {
@@ -429,7 +435,7 @@ export const handleCreateDogemeatSession: RequestHandler = async (req, res) => {
       payoutWallet: DOGEMEATPAY_PAYOUT_WALLET,
       webhookUrl,
       redirectUrl,
-      metadata,
+      metadata: dogemeatMetadata,
     }),
   });
 
@@ -577,12 +583,14 @@ export const handleDogemeatWebhook: RequestHandler = async (req, res) => {
       return res.status(500).json({ error: loadOrderError.message });
     }
 
-    const checkoutMetadata = webhookMetadata || (await fetchStoredCheckoutSession({ orderId }))?.metadata;
+    const storedSession = await fetchStoredCheckoutSession({ orderId });
+    const checkoutMetadata = storedSession?.metadata || webhookMetadata;
 
     if (existingOrder) {
+      const metadataImage = typeof checkoutMetadata?.image === "string" && checkoutMetadata.image.trim() ? checkoutMetadata.image.trim() : "";
       const updatePayload =
-        webhookMetadata && typeof webhookMetadata.image === "string" && webhookMetadata.image.trim()
-          ? { status: "paid" as const, image: webhookMetadata.image.trim() }
+        metadataImage
+          ? { status: "paid" as const, image: metadataImage }
           : { status: "paid" as const };
 
       const { error } = await supabaseServer.from("orders").update(updatePayload).eq("id", orderId);

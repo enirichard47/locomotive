@@ -33,7 +33,47 @@ import {
 } from "@/lib/notifications";
 
 const isImageSource = (value?: string) =>
-  Boolean(value && (value.startsWith("/") || value.startsWith("http")));
+  Boolean(
+    value &&
+      (value.startsWith("/") ||
+        value.startsWith("http") ||
+        value.startsWith("data:"))
+  );
+
+const getOrderDisplayImage = (image?: string, itemName?: string, collectionName?: string) => {
+  if (!image || image === "custom-design-base64") {
+    const nameLower = (itemName || "").toLowerCase();
+    const collLower = (collectionName || "").toLowerCase();
+
+    if (nameLower.includes("hate") || collLower.includes("hate")) {
+      return "/hate.png";
+    }
+    if (nameLower.includes("manga") || collLower.includes("manga")) {
+      return "/locomotive_logo.png";
+    }
+    return undefined;
+  }
+  return image;
+};
+
+const getOrderFallbackEmoji = (itemName?: string, collectionName?: string) => {
+  const nameLower = (itemName || "").toLowerCase();
+  const collLower = (collectionName || "").toLowerCase();
+
+  if (nameLower.includes("cap") || nameLower.includes("hat")) {
+    return "🧢";
+  }
+  if (nameLower.includes("t-shirt") || nameLower.includes("tee") || nameLower.includes("shirt")) {
+    return "👕";
+  }
+  if (nameLower.includes("hoodie") || nameLower.includes("jacket") || nameLower.includes("sweater")) {
+    return "🧥";
+  }
+  if (collLower.includes("custom")) {
+    return "🎨";
+  }
+  return "👕";
+};
 
 const formatOrderDateTime = (value: string) =>
   new Date(value).toLocaleString("en-US", {
@@ -463,11 +503,13 @@ export default function Dashboard() {
                         <td className="px-6 py-5">
                           <div className="flex items-center gap-4">
                             <div className="w-12 h-12 bg-[hsl(var(--muted))] rounded-lg flex items-center justify-center overflow-hidden border border-[hsl(var(--border))]">
-                              {isImageSource(order.image) ? (
-                                <img src={order.image} alt={order.itemName} className="w-full h-full object-cover" />
-                              ) : (
-                                <span className="text-2xl">{order.image ?? "👕"}</span>
-                              )}
+                              {(() => {
+                                const displayImage = getOrderDisplayImage(order.image, order.itemName, order.collectionName);
+                                if (isImageSource(displayImage)) {
+                                  return <img src={displayImage} alt={order.itemName} className="w-full h-full object-cover" />;
+                                }
+                                return <span className="text-2xl">{getOrderFallbackEmoji(order.itemName, order.collectionName)}</span>;
+                              })()}
                             </div>
                             <div>
                               <p className="font-bold text-[hsl(var(--foreground))]">{order.itemName}</p>
@@ -504,129 +546,211 @@ export default function Dashboard() {
         </div>
       </main>
 
-      {/* Standard Modal */}
+      {/* Premium Redesigned Modal */}
       {selectedOrder && (
         <div
-          className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-black/60 backdrop-blur-md z-50 flex items-center justify-center p-4"
           onClick={() => setSelectedOrder(null)}
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="bg-[hsl(var(--card))] border border-[hsl(var(--border))] rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative"
+            initial={{ opacity: 0, y: 30, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 30, scale: 0.98 }}
+            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+            className="bg-white border border-neutral-200/80 rounded-[2rem] max-w-3xl w-full max-h-[85vh] overflow-y-auto shadow-2xl relative"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="sticky top-0 bg-[hsl(var(--card))]/95 backdrop-blur-md border-b border-[hsl(var(--border))] p-6 flex items-center justify-between z-10">
-              <h2 className="text-xl font-bold text-[hsl(var(--foreground))]">Order Details</h2>
+            {/* Header */}
+            <div className="sticky top-0 bg-white/90 backdrop-blur-md border-b border-neutral-100 px-8 py-6 flex items-center justify-between z-10">
+              <div>
+                <span className="text-[10px] uppercase font-bold tracking-[0.25em] text-neutral-400">Order Information</span>
+                <h2 className="font-serif text-2xl text-neutral-850 font-normal leading-tight mt-0.5">
+                  #{(selectedOrder.id || "").toUpperCase().replace("LTC-", "")}
+                </h2>
+              </div>
               <button
                 onClick={() => setSelectedOrder(null)}
-                className="p-2 rounded-xl hover:bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] transition-colors"
+                className="p-2.5 rounded-full bg-neutral-50 hover:bg-neutral-100 border border-neutral-200/60 text-neutral-500 hover:text-neutral-800 transition-all duration-300"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="p-8 space-y-8">
-              {/* Product Info */}
-              <div className="flex gap-6 items-start">
-                <div className="w-24 h-24 bg-[hsl(var(--muted))] rounded-xl border border-[hsl(var(--border))] flex items-center justify-center overflow-hidden flex-shrink-0">
-                  {isImageSource(selectedOrder.image) ? (
-                    <img src={selectedOrder.image} alt={selectedOrder.itemName} className="w-full h-full object-cover" />
-                  ) : (
-                    <span className="text-4xl">{selectedOrder.image ?? "👕"}</span>
-                  )}
+              {/* Product Info Section */}
+              <div className="flex flex-col sm:flex-row gap-6 items-start">
+                <div className="w-28 h-28 bg-neutral-50 rounded-2xl border border-neutral-200/60 flex items-center justify-center overflow-hidden flex-shrink-0 relative group shadow-sm">
+                  {(() => {
+                    const displayImage = getOrderDisplayImage(selectedOrder.image, selectedOrder.itemName, selectedOrder.collectionName);
+                    if (isImageSource(displayImage)) {
+                      return (
+                        <img 
+                          src={displayImage} 
+                          alt={selectedOrder.itemName} 
+                          className="w-full h-full object-cover transition-transform duration-550 ease-out group-hover:scale-110" 
+                        />
+                      );
+                    }
+                    return (
+                      <span className="text-4xl transition-transform duration-300 group-hover:scale-110 select-none">
+                        {getOrderFallbackEmoji(selectedOrder.itemName, selectedOrder.collectionName)}
+                      </span>
+                    );
+                  })()}
                 </div>
-                <div className="flex-1">
-                  <div className="flex justify-between items-start">
+
+                <div className="flex-1 w-full">
+                  <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
                     <div>
-                      <h3 className="text-xl font-bold text-[hsl(var(--foreground))]">{selectedOrder.itemName}</h3>
-                      <p className="text-sm text-[hsl(var(--muted-foreground))]">{selectedOrder.collectionName} Collection</p>
+                      <h3 className="font-serif text-2xl text-neutral-800 leading-tight">{selectedOrder.itemName}</h3>
+                      <p className="text-xs uppercase tracking-wider text-neutral-400 font-semibold mt-1">
+                        {selectedOrder.collectionName} Collection
+                      </p>
                     </div>
-                    <div className="text-right">
-                      <p className="font-bold text-xl text-[hsl(var(--foreground))]">${selectedOrder.total.toFixed(2)}</p>
-                      <p className="text-xs text-[hsl(var(--muted-foreground))]">{selectedOrder.quantity} item(s)</p>
+                    <div className="text-left sm:text-right">
+                      <p className="font-serif text-2xl italic text-neutral-800">${selectedOrder.total.toFixed(2)}</p>
+                      <p className="text-xs text-neutral-400 mt-0.5">{selectedOrder.quantity} item(s)</p>
                     </div>
                   </div>
-                  <div className="mt-4 flex gap-2">
-                    <span className="px-2 py-1 bg-[hsl(var(--muted))] rounded text-xs font-medium border border-[hsl(var(--border))] capitalize">Color: {selectedOrder.color}</span>
-                    <span className={`px-2 py-1 rounded text-xs font-bold border ${getStatusColor(selectedOrder.status)}`}>
-                      {getStatusLabel(selectedOrder.status)}
-                    </span>
+
+                  {/* Spec Grid */}
+                  <div className="grid grid-cols-2 gap-4 mt-6 p-4 bg-neutral-50 rounded-xl border border-neutral-100 text-xs">
+                    <div>
+                      <p className="text-[10px] uppercase font-bold tracking-wider text-neutral-450">Color Selection</p>
+                      <p className="text-sm font-semibold text-neutral-700 capitalize mt-0.5">{selectedOrder.color || "None"}</p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] uppercase font-bold tracking-wider text-neutral-450">Quantity Ordered</p>
+                      <p className="text-sm font-semibold text-neutral-700 mt-0.5">{selectedOrder.quantity} unit(s)</p>
+                    </div>
+                    {selectedOrder.size && (
+                      <div>
+                        <p className="text-[10px] uppercase font-bold tracking-wider text-neutral-450">Size</p>
+                        <p className="text-sm font-semibold text-neutral-700 uppercase mt-0.5">{selectedOrder.size}</p>
+                      </div>
+                    )}
+                    <div>
+                      <p className="text-[10px] uppercase font-bold tracking-wider text-neutral-450">Unit Cost</p>
+                      <p className="text-sm font-semibold text-neutral-700 mt-0.5">${selectedOrder.unitPrice.toFixed(2)}</p>
+                    </div>
                   </div>
                 </div>
               </div>
 
-              {/* Progress */}
-              <div className="space-y-4">
-                <h4 className="text-xs font-bold text-[hsl(var(--muted-foreground))] uppercase tracking-widest">Order Status</h4>
-                <div className="flex items-center gap-2">
+              {/* Progress Timeline Tracker */}
+              <div className="border border-neutral-200/60 rounded-2xl p-6 bg-white shadow-sm space-y-6">
+                <div className="flex justify-between items-center">
+                  <h4 className="text-[10px] font-bold uppercase tracking-[0.25em] text-neutral-400">Order Progress</h4>
+                  <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold border tracking-wider uppercase ${getStatusColor(selectedOrder.status)}`}>
+                    {getStatusIcon(selectedOrder.status)}
+                    {getStatusLabel(selectedOrder.status)}
+                  </span>
+                </div>
+
+                <div className="relative flex justify-between items-center gap-4 py-4">
+                  {/* Connection Line */}
+                  <div className="absolute top-[28px] left-8 right-8 h-[2px] bg-neutral-100 -z-10" />
+                  <div 
+                    className="absolute top-[28px] left-8 h-[2px] bg-[hsl(var(--primary))] -z-10 transition-all duration-500 ease-in-out" 
+                    style={{ 
+                      width: `${Math.max(0, (getOrderProgressIndex(selectedOrder.status) / (ORDER_PROGRESS_STEPS.length - 1)) * 90)}%` 
+                    }} 
+                  />
+
                   {ORDER_PROGRESS_STEPS.map((step, index) => {
                     const activeIndex = getOrderProgressIndex(selectedOrder.status);
                     const isDone = activeIndex >= index;
+                    const isCurrent = activeIndex === index;
                     return (
-                      <div key={step.key} className="flex-1 flex items-center gap-2">
-                        <div className={`h-1.5 flex-1 rounded-full ${isDone ? "bg-[hsl(var(--primary))]" : "bg-[hsl(var(--muted))]"}`} />
-                        {index < ORDER_PROGRESS_STEPS.length - 1 && <div className="w-1 h-1 rounded-full bg-[hsl(var(--border))]" />}
+                      <div key={step.key} className="flex flex-col items-center gap-2 flex-1 text-center">
+                        <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300 border-2 ${
+                          isDone 
+                            ? "bg-[hsl(var(--primary))] border-[hsl(var(--primary))] text-white shadow-lg shadow-[hsl(var(--primary))]/20" 
+                            : "bg-white border-neutral-200 text-neutral-400"
+                        } ${isCurrent ? "ring-4 ring-[hsl(var(--primary))]/10 scale-110" : ""}`}>
+                          {isDone ? (
+                            <CheckCircle2 className="w-4 h-4 stroke-[3]" />
+                          ) : (
+                            <span className="text-xs font-bold font-mono">{index + 1}</span>
+                          )}
+                        </div>
+                        <span className={`text-[9px] sm:text-[10px] uppercase font-bold tracking-wider mt-1 transition-colors ${
+                          isCurrent ? "text-neutral-800" : isDone ? "text-neutral-500" : "text-neutral-400"
+                        }`}>
+                          {step.label.replace("confirmed", "").replace("shipment", "").trim()}
+                        </span>
                       </div>
                     );
                   })}
                 </div>
-                <div className="flex justify-between">
-                   <p className="text-xs text-[hsl(var(--muted-foreground))] font-medium">Currently: <span className="text-[hsl(var(--foreground))]">{getStatusLabel(selectedOrder.status)}</span></p>
-                   <p className="text-xs text-[hsl(var(--muted-foreground))]">{formatOrderDateTime(selectedOrder.createdAt)}</p>
+
+                <div className="flex justify-between items-center text-xs text-neutral-400 border-t border-neutral-100 pt-4">
+                  <span>Placed: {formatOrderDateTime(selectedOrder.createdAt)}</span>
+                  <span className="font-mono text-[9px]">ID: {selectedOrder.id}</span>
                 </div>
               </div>
 
-              {/* Delivery & Shipping */}
-              <div className="grid md:grid-cols-2 gap-8 pt-8 border-t border-[hsl(var(--border))]">
-                <div className="space-y-4">
-                  <h4 className="text-xs font-bold text-[hsl(var(--muted-foreground))] uppercase tracking-widest">Shipping Address</h4>
-                  <div className="space-y-1 text-sm">
-                    <p className="font-bold text-[hsl(var(--foreground))]">{selectedOrder.deliveryDetails.fullName}</p>
-                    <p className="text-[hsl(var(--muted-foreground))] leading-relaxed">
+              {/* Shipping and Delivery Details */}
+              <div className="grid md:grid-cols-2 gap-6">
+                {/* Destination */}
+                <div className="border border-neutral-200/60 rounded-2xl p-6 bg-white shadow-sm space-y-4">
+                  <h4 className="text-[10px] font-bold uppercase tracking-[0.25em] text-neutral-400">Destination</h4>
+                  <div className="text-sm space-y-2">
+                    <p className="font-bold text-neutral-800">{selectedOrder.deliveryDetails.fullName}</p>
+                    <div className="text-neutral-500 font-serif italic leading-relaxed text-sm">
                       {selectedOrder.deliveryDetails.address}<br />
                       {selectedOrder.deliveryDetails.city}, {selectedOrder.deliveryDetails.state} {selectedOrder.deliveryDetails.postalCode}<br />
                       {selectedOrder.deliveryDetails.country}
-                    </p>
+                    </div>
+                    <div className="pt-3 border-t border-neutral-100 flex flex-col gap-1.5 text-xs text-neutral-450">
+                      <span className="flex items-center gap-2"><Mail className="w-3.5 h-3.5 text-neutral-400" /> {selectedOrder.deliveryDetails.email}</span>
+                      <span className="flex items-center gap-2"><Phone className="w-3.5 h-3.5 text-neutral-400" /> {selectedOrder.deliveryDetails.phone}</span>
+                    </div>
                   </div>
                 </div>
-                <div className="space-y-4">
-                  <h4 className="text-xs font-bold text-[hsl(var(--muted-foreground))] uppercase tracking-widest">Shipment Details</h4>
-                  <div className="space-y-3">
+
+                {/* Logistics */}
+                <div className="border border-neutral-200/60 rounded-2xl p-6 bg-white shadow-sm space-y-4 flex flex-col justify-between">
+                  <div className="space-y-4 w-full">
+                    <h4 className="text-[10px] font-bold uppercase tracking-[0.25em] text-neutral-400">Logistics Tracking</h4>
                     {selectedOrder.redspeed?.waybillNumber ? (
-                      <div className="p-3 bg-[hsl(var(--muted))]/50 rounded-lg border border-[hsl(var(--border))]">
-                        <p className="text-[10px] text-[hsl(var(--muted-foreground))] uppercase font-bold tracking-wider mb-1">Waybill Number</p>
-                        <p className="font-mono text-sm text-[hsl(var(--primary))] font-bold">{selectedOrder.redspeed.waybillNumber}</p>
+                      <div className="p-4 bg-neutral-50 rounded-xl border border-neutral-200/40 space-y-2">
+                        <span className="text-[9px] text-neutral-400 uppercase font-mono tracking-wider">Waybill Number</span>
+                        <p className="font-mono text-base text-[hsl(var(--primary))] font-bold tracking-tight">{selectedOrder.redspeed.waybillNumber}</p>
+                        {selectedOrder.redspeed?.trackingStatus && (
+                          <div className="flex items-start gap-2 pt-2 border-t border-neutral-200/50">
+                            <Truck className="w-3.5 h-3.5 text-neutral-400 mt-0.5 flex-shrink-0" />
+                            <p className="text-xs text-neutral-600 font-medium">{selectedOrder.redspeed.trackingStatus}</p>
+                          </div>
+                        )}
                       </div>
                     ) : (
-                      <p className="text-sm text-[hsl(var(--muted-foreground))] italic">Shipment tracking will be available once processed.</p>
-                    )}
-                    {selectedOrder.redspeed?.trackingStatus && (
-                      <div className="flex items-start gap-2 text-sm">
-                        <Truck className="w-4 h-4 text-[hsl(var(--muted-foreground))] mt-0.5" />
-                        <p className="text-[hsl(var(--muted-foreground))]">{selectedOrder.redspeed.trackingStatus}</p>
+                      <div className="py-8 px-4 bg-neutral-50 rounded-xl border border-dashed border-neutral-200 text-center flex flex-col items-center justify-center">
+                        <Truck className="w-7 h-7 text-neutral-300 mb-2" />
+                        <p className="text-xs text-neutral-450 italic leading-relaxed">Logistics tracking info will be loaded once processed by shipping.</p>
                       </div>
                     )}
                   </div>
                 </div>
               </div>
 
-              {/* Summary */}
-              <div className="pt-8 border-t border-[hsl(var(--border))] bg-[hsl(var(--muted))]/20 -mx-8 px-8 py-6">
-                <div className="space-y-3">
-                  <div className="flex justify-between text-sm">
-                    <span className="text-[hsl(var(--muted-foreground))]">Items ({selectedOrder.quantity})</span>
-                    <span className="text-[hsl(var(--foreground))] font-medium">${(selectedOrder.unitPrice * selectedOrder.quantity).toFixed(2)}</span>
+              {/* Invoice Breakdown */}
+              <div className="border border-neutral-200/50 rounded-2xl p-6 bg-neutral-50/50 space-y-4">
+                <h4 className="text-[10px] font-bold uppercase tracking-[0.25em] text-neutral-400">Invoice Breakdown</h4>
+                <div className="space-y-3 text-sm">
+                  <div className="flex justify-between">
+                    <span className="text-neutral-400 font-serif italic">Subtotal ({selectedOrder.quantity} item(s))</span>
+                    <span className="text-neutral-700 font-semibold">${(selectedOrder.unitPrice * selectedOrder.quantity).toFixed(2)}</span>
                   </div>
                   {typeof selectedOrder.redspeed?.deliveryFee === "number" && (
-                    <div className="flex justify-between text-sm">
-                      <span className="text-[hsl(var(--muted-foreground))]">Shipping Fee</span>
-                      <span className="text-[hsl(var(--foreground))] font-medium">${selectedOrder.redspeed.deliveryFee.toFixed(2)}</span>
+                    <div className="flex justify-between">
+                      <span className="text-neutral-400 font-serif italic">Shipping & Handling</span>
+                      <span className="text-neutral-700 font-semibold">${selectedOrder.redspeed.deliveryFee.toFixed(2)}</span>
                     </div>
                   )}
-                  <div className="pt-3 border-t border-[hsl(var(--border))] flex justify-between">
-                    <span className="text-lg font-bold text-[hsl(var(--foreground))]">Total Amount</span>
-                    <span className="text-lg font-bold text-[hsl(var(--primary))]">${selectedOrder.total.toFixed(2)}</span>
+                  <div className="pt-3 border-t border-neutral-200 flex justify-between items-baseline">
+                    <span className="text-base font-serif font-bold text-neutral-800">Total Amount</span>
+                    <span className="text-2xl font-bold font-serif italic text-[hsl(var(--primary))]">${selectedOrder.total.toFixed(2)}</span>
                   </div>
                 </div>
               </div>

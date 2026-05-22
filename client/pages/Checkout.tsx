@@ -448,7 +448,7 @@ export default function Checkout() {
     walletAddress: walletAddress ?? "",
     itemName,
     collectionName,
-    image: (resolvedItemImage?.startsWith("data:image") ? "custom-design-base64" : resolvedItemImage) ?? itemIcon,
+    image: resolvedItemImage ?? itemIcon,
     quantity,
     selectedColor,
     colors: isHateCapPromo
@@ -554,7 +554,7 @@ export default function Checkout() {
             walletAddress: walletAddress ?? "",
             itemName,
             collectionName,
-            image: (resolvedItemImage?.startsWith("data:image") ? "custom-design-base64" : resolvedItemImage) ?? itemIcon,
+            image: resolvedItemImage ?? itemIcon,
             quantity,
             selectedColor,
             unitPrice,
