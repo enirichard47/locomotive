@@ -135,12 +135,12 @@ export default function CustomMade() {
                 className="text-center relative z-10"
               >
                 <div className="inline-flex items-center gap-4 mb-12">
-                  <div className="w-12 h-[1px] bg-red-600/30" />
+                  <div className="w-12 h-[1px] bg-green-600/30" />
                 </div>
                 
                 <h1 className="font-serif text-5xl xs:text-6xl sm:text-[10vw] font-normal leading-[0.85] tracking-tighter uppercase text-black mb-16">
                   Identity <br />
-                  <span className="italic text-red-600 font-light pr-4">Engineering</span>
+                  <span className="italic text-green-600 font-light pr-4">Engineering</span>
                 </h1>
                 
                 <div className="max-w-xl mx-auto border-l border-gray-300 pl-12 py-4 text-left mb-20">
@@ -151,7 +151,7 @@ export default function CustomMade() {
                 
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-20">
                   <div className="text-center group">
-                    <span className="block text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.28em] sm:tracking-[0.3em] text-gray-500 mb-1 sm:mb-2 group-hover:text-red-600 transition-colors">
+                    <span className="block text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.28em] sm:tracking-[0.3em] text-gray-500 mb-1 sm:mb-2 group-hover:text-green-600 transition-colors">
                       Starting At
                     </span>
                     <span className="block font-serif text-3xl sm:text-5xl italic text-black tracking-tighter leading-none">
@@ -160,7 +160,7 @@ export default function CustomMade() {
                   </div>
                   <div className="hidden sm:block w-[1px] h-16 bg-gray-300 rotate-12" />
                   <div className="text-center group">
-                    <span className="block text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.28em] sm:tracking-[0.3em] text-gray-500 mb-1 sm:mb-2 group-hover:text-red-600 transition-colors">
+                    <span className="block text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.28em] sm:tracking-[0.3em] text-gray-500 mb-1 sm:mb-2 group-hover:text-green-600 transition-colors">
                       Precision
                     </span>
                     <span className="block font-serif text-3xl sm:text-5xl italic text-black tracking-tighter leading-none">
@@ -186,12 +186,12 @@ export default function CustomMade() {
                 <motion.div 
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
-                  className="p-6 bg-red-50/50 border border-red-100 rounded-sm flex gap-4"
+                  className="p-6 bg-green-50/50 border border-green-100 rounded-sm flex gap-4"
                 >
-                  <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0" />
+                  <AlertCircle className="w-5 h-5 text-green-600 flex-shrink-0" />
                   <div>
-                    <h3 className="text-[10px] font-bold uppercase tracking-widest text-red-900 mb-1">Engineering Error</h3>
-                    <p className="text-sm text-red-800/80 font-serif italic">{generationError}</p>
+                    <h3 className="text-[10px] font-bold uppercase tracking-widest text-green-900 mb-1">Engineering Error</h3>
+                    <p className="text-sm text-green-800/80 font-serif italic">{generationError}</p>
                   </div>
                 </motion.div>
               )}
@@ -400,7 +400,7 @@ export default function CustomMade() {
                   >
                     <div className="flex justify-between items-end border-b border-gray-300 pb-8">
                       <div>
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-red-600 block mb-2">Custom Release</span>
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-green-600 block mb-2">Custom Release</span>
                         <h3 className="font-serif text-3xl text-black italic capitalize">Custom {clothingType}</h3>
                       </div>
                       <div className="text-right">
@@ -413,7 +413,7 @@ export default function CustomMade() {
                       <button
                         onClick={handleCheckout}
                         disabled={!isConnected}
-                        className="w-full py-6 bg-black text-white text-[11px] font-bold uppercase tracking-[0.5em] hover:bg-red-600 transition-all duration-700 shadow-xl flex items-center justify-center gap-4 group"
+                        className="w-full py-6 bg-black text-white text-[11px] font-bold uppercase tracking-[0.5em] hover:bg-green-600 transition-all duration-700 shadow-xl flex items-center justify-center gap-4 group"
                       >
                         Buy Now
                         <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-2" />

@@ -81,9 +81,9 @@ export default function Notifications() {
         {/* Section Header */}
         <div className="border-b border-gray-200 pb-12 mb-20 flex flex-col md:flex-row md:items-end md:justify-between gap-8">
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-[0.5em] text-red-600 mb-4 block">Activity Feed</span>
+            <span className="text-[10px] font-bold uppercase tracking-[0.5em] text-green-600 mb-4 block">Activity Feed</span>
             <h1 className="font-serif text-5xl sm:text-7xl uppercase tracking-tighter mb-4 leading-none">
-              Your <span className="italic font-light text-red-600 pr-2">Inbox</span> & <br />Updates
+              Your <span className="italic font-light text-green-600 pr-2">Inbox</span> & <br />Updates
             </h1>
             <p className="text-gray-500 font-serif italic text-lg max-w-md mt-2">
               Real-time design iterations, dispatch timestamps, and direct receipts for your custom caps.
@@ -92,8 +92,8 @@ export default function Notifications() {
           
           <div className="flex items-center gap-4 self-start md:self-end">
             {unreadCount > 0 && (
-              <span className="text-[10px] font-bold uppercase tracking-[0.2em] px-4 py-2 bg-red-50 text-red-600 rounded-sm border border-red-100 flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-red-600 animate-pulse" />
+              <span className="text-[10px] font-bold uppercase tracking-[0.2em] px-4 py-2 bg-green-50 text-green-600 rounded-sm border border-green-100 flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-green-600 animate-pulse" />
                 {unreadCount} Unread
               </span>
             )}
@@ -126,21 +126,21 @@ export default function Notifications() {
                   type="button"
                   onClick={() => handleNotificationClick(notification)}
                   className={`w-full text-left py-8 px-4 flex flex-col md:flex-row md:items-center justify-between gap-6 transition-all duration-500 relative group border-l-2 ${
-                    isUnread ? "bg-red-50/10 hover:bg-red-50/20 border-l-red-600" : "hover:bg-gray-50/50 border-l-transparent"
+                    isUnread ? "bg-green-50/10 hover:bg-green-50/20 border-l-green-600" : "hover:bg-gray-50/50 border-l-transparent"
                   }`}
                 >
                   <div className="space-y-2 max-w-2xl">
                     <div className="flex items-center gap-3">
                       {isUnread && (
-                        <span className="w-2 h-2 rounded-full bg-red-600 inline-block animate-ping absolute left-1" />
+                        <span className="w-2 h-2 rounded-full bg-green-600 inline-block animate-ping absolute left-1" />
                       )}
-                      <span className={`text-[10px] font-bold uppercase tracking-widest ${notification.kind === "delivery" ? "text-red-600" : "text-black"}`}>
+                      <span className={`text-[10px] font-bold uppercase tracking-widest ${notification.kind === "delivery" ? "text-green-600" : "text-black"}`}>
                         {notification.kind === "delivery" ? "Delivery Dispatch" : "Production Update"}
                       </span>
                       <span className="text-[10px] font-mono text-gray-400 tracking-wider">Order: {notification.orderId}</span>
                     </div>
 
-                    <h3 className="font-serif text-2xl text-black group-hover:text-red-600 transition-colors flex items-baseline gap-2">
+                    <h3 className="font-serif text-2xl text-black group-hover:text-green-600 transition-colors flex items-baseline gap-2">
                       {notification.itemName}
                       <span className="text-sm font-light italic text-gray-400 font-serif lowercase">
                         is now {notification.status}
@@ -159,7 +159,7 @@ export default function Notifications() {
                       {formatDateTime(notification.createdAt)}
                     </span>
                     {isUnread && (
-                      <span className="text-[9px] font-bold uppercase tracking-widest text-red-600 bg-red-100/50 px-2 py-0.5 rounded-sm">
+                      <span className="text-[9px] font-bold uppercase tracking-widest text-green-600 bg-green-100/50 px-2 py-0.5 rounded-sm">
                         Unread
                       </span>
                     )}

@@ -208,8 +208,8 @@ export default function ConnectWallet() {
               </p>
 
               {error && (
-                <div className="mb-8 p-4 border border-red-500/20 bg-red-500/5">
-                  <p className="text-xs text-red-500 uppercase tracking-widest">{error}</p>
+                <div className="mb-8 p-4 border border-green-500/20 bg-green-500/5">
+                  <p className="text-xs text-green-500 uppercase tracking-widest">{error}</p>
                 </div>
               )}
 

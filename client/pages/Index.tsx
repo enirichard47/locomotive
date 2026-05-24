@@ -64,7 +64,7 @@ export default function Index() {
       <Header />
 
       {/* Hero Section */}
-      <section className="relative min-h-[95vh] flex items-center pt-36 lg:pt-20 overflow-hidden bg-white dark:bg-white">
+      <section className="hero-section relative min-h-[95vh] flex items-center pt-36 lg:pt-20 overflow-hidden bg-white dark:bg-white">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-16 xl:gap-24 items-center">
             {/* Text Side */}
@@ -159,30 +159,30 @@ export default function Index() {
             viewport={{ once: true }}
             className="max-w-3xl mx-auto space-y-10"
           >
-            <div className="inline-flex items-center gap-6 text-red-600">
-              <div className="w-12 h-[1px] bg-red-600" />
-              <span className="text-[10px] font-bold uppercase tracking-[0.8em] animate-pulse-slow">Special Discount Active</span>
-              <div className="w-12 h-[1px] bg-red-600" />
+            <div className="inline-flex items-center gap-6 text-[hsl(var(--primary))]">
+              <div className="w-12 h-[1px] bg-[hsl(var(--primary))]" />
+              <span className="text-[10px] font-bold uppercase tracking-[0.8em] animate-pulse-slow">Release 1 - Hate Collection</span>
+              <div className="w-12 h-[1px] bg-[hsl(var(--primary))]" />
             </div>
             
             <h2 className="font-slab text-3xl sm:text-7xl text-white uppercase tracking-tighter leading-tight">
               <span className="block mb-2 font-bold text-white tracking-tighter">
-                Embody Your <span className="italic text-red-600 font-light">Brand.</span>
+                In a world that rewards silence <span className="italic text-[hsl(var(--primary))] font-light">and conformity.</span>
               </span>
-              Hate Collection Legacy <br />
-              <span className="text-3xl sm:text-5xl opacity-40">With 50% Presale Discount</span>
+              Hate Collection is a declaration. <br />
+              <span className="text-2xl sm:text-4xl opacity-60">Wear your truth loud.</span>
             </h2>
             
             <p className="text-white/40 font-serif italic text-2xl max-w-2xl mx-auto leading-relaxed">
-              "High-quality wear designed for early buyers. Secure your favorite designs today before the collection goes public."
+              Every piece is designed for the ones who move with purpose - the misfits, the visionaries, the unapologetic. This is clothing for those who turn friction into fuel and criticism into momentum.
             </p>
             
             <div className="pt-10">
               <Link
-                to="/merch-designs"
-                className="inline-flex items-center justify-center px-20 py-6 bg-white text-black font-bold uppercase tracking-[0.5em] text-[11px] hover:bg-red-600 hover:text-white transition-all duration-700 rounded-sm shadow-2xl"
+                to="/collections/hate"
+                className="inline-flex items-center justify-center px-20 py-6 bg-white text-black font-bold uppercase tracking-[0.5em] text-[11px] hover:bg-[hsl(var(--primary))] hover:text-white transition-all duration-700 rounded-sm shadow-2xl"
               >
-                Order Now
+                Shop The Hate Collection
               </Link>
             </div>
           </motion.div>
@@ -193,28 +193,28 @@ export default function Index() {
           <div className="inline-block animate-marquee">
             {[1, 2].map((i) => (
               <span key={i} className="text-[14px] font-bold uppercase tracking-[0.8em] text-[hsl(var(--primary))] mx-4">
-                50% OFF HATE COLLECTION PRESALE — LIMITED STOCK — 50% OFF HATE COLLECTION PRESALE — LIMITED STOCK 50% OFF HATE COLLECTION PRESALE — LIMITED STOCK — 50% OFF HATE COLLECTION PRESALE — LIMITED STOCK
+                Built different. Hated on purpose. — Soft fabric. Hard truth. — They hate it. You live in it. — Not for everyone. Perfect. — Embody Your Brand. Live Your Purpose.
               </span>
             ))}
           </div>
         </div>
       </section>
 
-      {/* How it Works */}
+      {/* Identity Story */}
       <section className="py-32 sm:py-48 bg-white overflow-hidden">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-24 items-start">
             <div className="sticky top-32">
               <div className="inline-flex items-center gap-2 mb-6">
                 <div className="w-8 h-[1px] bg-[hsl(var(--primary))]" />
-                <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-[hsl(var(--primary))]">The Process</span>
+                <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-[hsl(var(--primary))]">Identity In Motion</span>
               </div>
               <h2 className="font-serif text-3xl sm:text-7xl mb-8 uppercase tracking-tighter leading-none">
-                How it <br />
-                <span className="italic">Unfolds</span>
+                Every stitch <br />
+                <span className="italic">is made with care</span>
               </h2>
               <p className="text-gray-500 text-lg font-light max-w-sm leading-relaxed mb-12">
-                Our custom-made process is designed to translate your creative ideas into high-quality clothing.
+                Every design reflects your style - and your fight. We craft wearable statements for people who know personal branding is personal power.
               </p>
               <div className="hidden lg:block w-[1px] h-32 bg-gradient-to-b from-gray-100 to-transparent" />
             </div>
@@ -223,18 +223,18 @@ export default function Index() {
               {[
                 {
                   step: "01",
-                  title: "Connect Wallet",
-                  desc: "Connect your digital wallet securely. Your creative journey starts with a simple click."
+                  title: "For Builders",
+                  desc: "This is for builders who get hated on while building in public and refuse to water themselves down."
                 },
                 {
                   step: "02",
-                  title: "Create Custom Design",
-                  desc: "Use our custom design tools to shape your unique style with easy-to-use choices."
+                  title: "For Creators",
+                  desc: "This is for creators who get misunderstood, but keep showing up with clarity, courage, and conviction."
                 },
                 {
                   step: "03",
-                  title: "Order and Delivery",
-                  desc: "Bring your custom design to life. Each piece is crafted individually for you and delivered straight to your door."
+                  title: "For Leaders",
+                  desc: "The Hate Collection is chapter one in a bigger story: turning inner fire into outer armor."
                 }
               ].map((item, i) => (
                 <motion.div 
@@ -259,7 +259,7 @@ export default function Index() {
         </div>
       </section>
 
-      {/* Identity Engineering CTA */}
+      {/* Signature Drop CTA */}
       <section className="relative py-48 overflow-hidden bg-black group">
         <div className="absolute inset-0 z-0">
           <img 
@@ -280,17 +280,17 @@ export default function Index() {
             className="max-w-4xl mx-auto"
           >
             <h2 className="font-serif text-4xl sm:text-8xl mb-12 text-white uppercase tracking-tighter leading-none">
-              The <span className="italic text-[hsl(var(--primary))] font-light">Custom</span> <br />
-              Studio
+              Signature <span className="italic text-[hsl(var(--primary))] font-light">Drop</span> <br />
+              Hate Caps
             </h2>
             <p className="text-xl text-white/60 mb-16 font-serif italic max-w-2xl mx-auto leading-relaxed">
-              Step into the future of fashion. Our custom studio allows you to create custom clothing that mirrors your personal style.
+              Red and multi-tone caps from the Hate Collection. Engineered for those who lead from the front. Bold embroidery that says you are here to be remembered.
             </p>
             <Link
-              to="/identity-engineering"
+              to="/collections/hate"
               className="inline-flex items-center justify-center px-16 py-6 bg-white text-black font-bold uppercase tracking-[0.4em] text-[10px] hover:bg-[hsl(var(--primary))] hover:text-white transition-all duration-500 shadow-2xl"
             >
-              Enter The Studio
+              View All 2 Items
             </Link>
           </motion.div>
         </div>
@@ -366,21 +366,21 @@ export default function Index() {
               >
                 <div className="inline-flex items-center gap-2 mb-6">
                   <div className="w-8 h-[1px] bg-[hsl(var(--primary))]" />
-                  <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-[hsl(var(--primary))]">The Vision</span>
+                  <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-[hsl(var(--primary))]">Brand Philosophy</span>
                 </div>
                 <h2 className="font-serif text-3xl sm:text-6xl mb-8 uppercase tracking-tight leading-[1.1] text-[hsl(var(--foreground))]">
                   Identity <br />
                   <span className="italic">In Motion</span>
                 </h2>
                 <p className="font-serif text-2xl italic text-[hsl(var(--foreground))] mb-8 leading-relaxed opacity-90">
-                  "Every stitch is made with care. Every design is made to reflect your style."
+                  "Every stitch is made with care. Every design is made to reflect your style - and your fight."
                 </p>
                 <p className="text-[hsl(var(--muted-foreground))] text-lg font-light leading-relaxed max-w-lg">
-                  Experience the perfect blend of high-quality craftsmanship and personal expression. Our process is designed to bring your unique style to life in every item we make.
+                  At Locomotive, we craft wearable statements for people who understand that personal branding is personal power. Your purpose is bigger than their opinion.
                 </p>
                 <div className="mt-10">
-                  <Link to="/identity-engineering" className="text-xs font-bold uppercase tracking-[0.3em] pb-2 border-b-2 border-[hsl(var(--primary))] text-[hsl(var(--foreground))] hover:text-[hsl(var(--primary))] transition-colors">
-                    Explore Our Process
+                  <Link to="/collections/hate" className="text-xs font-bold uppercase tracking-[0.3em] pb-2 border-b-2 border-[hsl(var(--primary))] text-[hsl(var(--foreground))] hover:text-[hsl(var(--primary))] transition-colors">
+                    Secure Presale (50% Privilege)
                   </Link>
                 </div>
 
@@ -401,7 +401,7 @@ export default function Index() {
               </div>
               <h2 className="font-serif text-3xl sm:text-7xl mb-8 uppercase tracking-tighter">Signature <br /><span className="italic">Collections</span></h2>
               <p className="text-gray-500 text-lg font-light leading-relaxed">
-                Explore our curated collections, each a reflection of our seasonal style and premium quality.
+                "Explore our curated seasonal designs, crafted for quality and style. A history of premium custom apparel - built for those who move different and stand out on purpose."
               </p>
             </div>
             <Link to="/merch-designs" className="group flex items-center gap-4 text-[10px] font-bold uppercase tracking-[0.4em] text-black hover:text-[hsl(var(--primary))] transition-colors pb-2 border-b border-gray-100">
@@ -431,7 +431,7 @@ export default function Index() {
                       />
                       {collection.comingSoon && (
                         <div className="absolute inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center">
-                          <span className="px-10 py-3 border border-white/30 text-white text-[9px] uppercase tracking-[0.5em] font-bold backdrop-blur-md">Upcoming</span>
+                          <span className="px-10 py-3 border border-[#512da8] bg-[#512da8]/90 text-white text-[9px] uppercase tracking-[0.5em] font-bold backdrop-blur-md rounded-sm shadow-lg">Upcoming</span>
                         </div>
                       )}
                       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-all duration-700" />
@@ -449,7 +449,7 @@ export default function Index() {
                             <span className="font-serif text-2xl italic text-[hsl(var(--primary))] block">
                               ${collection.basePrice.toFixed(0)}
                             </span>
-                            <span className={`text-[10px] font-bold uppercase tracking-widest line-through block mt-1 ${collection.path.includes("hate") ? "text-red-600" : "text-[hsl(var(--primary))]/50"}`}>
+                            <span className={`text-[10px] font-bold uppercase tracking-widest line-through block mt-1 ${collection.path.includes("hate") ? "text-[hsl(var(--primary))]" : "text-[hsl(var(--primary))]/50"}`}>
                               ${(collection.basePrice * 2).toFixed(0)}
                             </span>
                           </div>

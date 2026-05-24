@@ -37,6 +37,7 @@ const resolveCollectionSlug = (collectionName: string) => {
 };
 
 export default function Checkout() {
+  const previewSurfaceColor = "#f4f4f5";
   const [searchParams] = useSearchParams();
   const { isConnected, walletAddress } = useWallet();
   const [orderPlaced, setOrderPlaced] = useState(false);
@@ -645,12 +646,12 @@ export default function Checkout() {
               <p className="text-[10px] font-bold uppercase tracking-widest text-black mb-2">
                 {isSyncingPayment ? "Syncing System..." : "System Sync Alert"}
               </p>
-              {paymentSyncError && <p className="text-sm text-red-600 font-serif italic">{paymentSyncError}</p>}
+              {paymentSyncError && <p className="text-sm text-green-600 font-serif italic">{paymentSyncError}</p>}
             </div>
           )}
           <Link
             to="/dashboard"
-            className="inline-flex items-center px-12 py-4 bg-black text-white text-[10px] font-bold uppercase tracking-[0.4em] hover:bg-red-600 transition-all duration-500 shadow-xl"
+            className="inline-flex items-center px-12 py-4 bg-black text-white text-[10px] font-bold uppercase tracking-[0.4em] hover:bg-green-600 transition-all duration-500 shadow-xl"
           >
             Go to Dashboard
           </Link>
@@ -669,15 +670,15 @@ export default function Checkout() {
         <div className="flex flex-col items-start mb-24 pt-20">
           <Link
             to={backLink}
-            className="inline-flex items-center gap-4 text-[10px] uppercase tracking-[0.4em] text-gray-300 hover:text-black transition-colors group mb-12"
+            className="inline-flex items-center gap-4 text-[10px] uppercase tracking-[0.4em] text-black/70 hover:text-black transition-colors group mb-12"
           >
             <ArrowLeft className="w-3 h-3 group-hover:-translate-x-2 transition-transform" />
             <span>Return to {collectionName}</span>
           </Link>
           
           <div className="inline-flex items-center gap-4 mb-6">
-            <span className="text-[10px] font-bold uppercase tracking-[0.5em] text-red-600">Step 02 / 02</span>
-            <div className="w-12 h-[1px] bg-red-600/30" />
+            <span className="text-[10px] font-bold uppercase tracking-[0.5em] text-green-600">Step 02 / 02</span>
+            <div className="w-12 h-[1px] bg-green-600/30" />
           </div>
 
           <h1 className="font-serif text-4xl sm:text-8xl uppercase tracking-tighter text-black leading-none mb-8">
@@ -692,8 +693,14 @@ export default function Checkout() {
         <div className="grid lg:grid-cols-12 gap-12 lg:gap-24 items-start">
           {/* Item Preview and Details */}
           <div className="lg:col-span-5 space-y-16">
-            <div className="relative aspect-[3/4] bg-gray-50 border border-gray-100 p-1 rounded-sm overflow-hidden group">
-              <div className="w-full h-full bg-white flex items-center justify-center relative overflow-hidden">
+            <div
+              className="relative aspect-[3/4] border border-gray-100 p-1 rounded-sm overflow-hidden group"
+              style={{ backgroundColor: previewSurfaceColor }}
+            >
+              <div
+                className="w-full h-full flex items-center justify-center relative overflow-hidden"
+                style={{ backgroundColor: previewSurfaceColor }}
+              >
                 {isFetchingItemImage ? (
                   <div className="w-8 h-8 border-2 border-black border-t-transparent rounded-full animate-spin" />
                 ) : resolvedItemImage ? (
@@ -718,7 +725,7 @@ export default function Checkout() {
             <div className="space-y-10">
               <div className="flex justify-between items-end border-b border-gray-100 pb-10">
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-red-600 block mb-2">{collectionName} Series</span>
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-green-600 block mb-2">{collectionName} Series</span>
                   <h2 className="font-serif text-4xl italic text-black capitalize">{itemName}</h2>
                 </div>
                 <div className="text-right">
@@ -775,7 +782,10 @@ export default function Checkout() {
           <div className="lg:col-span-7">
             {!isConnected ? (
               <div className="bg-gray-50/50 border border-gray-100 rounded-sm p-16 text-center">
-                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-white text-black mb-8 shadow-sm">
+                <div
+                  className="inline-flex items-center justify-center w-16 h-16 rounded-full text-black mb-8 shadow-sm"
+                  style={{ backgroundColor: previewSurfaceColor }}
+                >
                   <Wallet className="w-5 h-5 font-light" />
                 </div>
                 <h3 className="font-serif text-3xl italic text-black mb-4">Connect Your Wallet</h3>
@@ -922,12 +932,12 @@ export default function Checkout() {
                                         setIsCityOpen(false);
                                         setCitySearch(""); // Clear search
                                       }}
-                                      className={`w-full px-6 py-3 text-left font-serif text-base italic transition-colors hover:bg-red-50 hover:text-red-600 flex justify-between items-center ${
-                                        selectedCityCode === city.abbr ? "bg-gray-50 text-red-600 font-bold" : "text-black"
+                                      className={`w-full px-6 py-3 text-left font-serif text-base italic transition-colors hover:bg-green-50 hover:text-green-600 flex justify-between items-center ${
+                                        selectedCityCode === city.abbr ? "bg-gray-50 text-green-600 font-bold" : "text-black"
                                       }`}
                                     >
                                       <span>{city.name}</span>
-                                      {selectedCityCode === city.abbr && <Check className="w-3.5 h-3.5 text-red-600" />}
+                                      {selectedCityCode === city.abbr && <Check className="w-3.5 h-3.5 text-green-600" />}
                                     </button>
                                   ))}
                                 {redspeedCities.filter(c => c.abbr || c.name).filter(c => (c.name || "").toLowerCase().includes(citySearch.toLowerCase())).length === 0 && (
@@ -998,12 +1008,12 @@ export default function Checkout() {
                                         setIsTownOpen(false);
                                         setTownSearch(""); // Clear search
                                       }}
-                                      className={`w-full px-6 py-3 text-left font-serif text-base italic transition-colors hover:bg-red-50 hover:text-red-600 flex justify-between items-center ${
-                                        selectedTownId === town.id ? "bg-gray-50 text-red-600 font-bold" : "text-black"
+                                      className={`w-full px-6 py-3 text-left font-serif text-base italic transition-colors hover:bg-green-50 hover:text-green-600 flex justify-between items-center ${
+                                        selectedTownId === town.id ? "bg-gray-50 text-green-600 font-bold" : "text-black"
                                       }`}
                                     >
                                       <span>{town.name}</span>
-                                      {selectedTownId === town.id && <Check className="w-3.5 h-3.5 text-red-600" />}
+                                      {selectedTownId === town.id && <Check className="w-3.5 h-3.5 text-green-600" />}
                                     </button>
                                   ))}
                                 {redspeedTowns.filter(t => (t.name || "").toLowerCase().includes(townSearch.toLowerCase())).length === 0 && (
@@ -1041,7 +1051,7 @@ export default function Checkout() {
                     </div>
                     <div className="pt-6 border-t border-black flex flex-col sm:flex-row sm:justify-between sm:items-end gap-6">
                       <div>
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-red-600 block mb-2">Total Price</span>
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-green-600 block mb-2">Total Price</span>
                         <h3 className="font-serif text-4xl sm:text-5xl text-black tracking-tighter">${total.toFixed(0)}</h3>
                       </div>
                       
@@ -1051,7 +1061,7 @@ export default function Checkout() {
                         className={`w-full sm:w-auto px-16 py-6 font-bold text-[11px] uppercase tracking-[0.5em] transition-all duration-700 shadow-2xl relative overflow-hidden group ${
                           isSubmitting || !isColorSelectionComplete || !isDeliveryDetailsComplete || !isDeliveryFeeReady
                             ? "bg-gray-100 text-gray-300 cursor-not-allowed"
-                            : "bg-black text-white hover:bg-red-600"
+                            : "bg-black text-white hover:bg-green-600"
                         }`}
                       >
                         <span className="relative z-10 flex items-center justify-center gap-4">
@@ -1072,7 +1082,7 @@ export default function Checkout() {
                   </div>
 
                   {locationError && (
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-red-600 text-center">
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-green-600 text-center">
                       Error: {locationError}
                     </p>
                   )}
@@ -1100,7 +1110,7 @@ export default function Checkout() {
             <div className="flex flex-col gap-4">
               <button
                 onClick={() => handlePaymentLinkCheckout(true)}
-                className="w-full py-5 bg-black text-white text-[10px] font-bold uppercase tracking-[0.4em] hover:bg-red-600 transition-all duration-500 shadow-xl"
+                className="w-full py-5 bg-black text-white text-[10px] font-bold uppercase tracking-[0.4em] hover:bg-green-600 transition-all duration-500 shadow-xl"
               >
                 Confirm and Pay
               </button>

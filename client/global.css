@@ -1,41 +1,53 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Roboto+Slab:wght@300;400;700&display=swap");
 
+/* Fonts: Super Bubble is loaded via CDN; Inclusive Sans is loaded via CDN. */
+
+/* Super Bubble local @font-face (optional). Please place the SuperBubble .woff2 at /public/fonts/SuperBubble.woff2 */
+@font-face {
+  font-family: 'Super Bubble';
+  src: url('/fonts/SuperBubble.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
+    /* Light mode palette restricted to: green (primary), white (background), black (foreground) */
     color-scheme: light;
-    --background: 0 0% 100%;
-    --foreground: 240 10% 3.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
-    --primary: 142.1 70.6% 45.3%;
-    --primary-foreground: 144.4 61.4% 95%;
-    --secondary: 240 4.8% 95.9%;
-    --secondary-foreground: 240 5.9% 10%;
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
-    --accent: 240 4.8% 95.9%;
-    --accent-foreground: 240 5.9% 10%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
-    --ring: 142.1 70.6% 45.3%;
+    --background: 34 100% 92%;           /* #ffedd5 (light peach) */
+    --foreground: 0 0% 0%;              /* black */
+    --card: 0 0% 100%;                  /* white */
+    --card-foreground: 0 0% 0%;         /* black */
+    --popover: 0 0% 100%;               /* white */
+    --popover-foreground: 0 0% 0%;      /* black */
+    --primary: 142 60% 36%;            /* green */
+    --primary-foreground: 0 0% 100%;    /* white for contrast */
+    --secondary: 0 0% 100%;             /* white */
+    --secondary-foreground: 0 0% 0%;    /* black */
+    --muted: 0 0% 100%;                 /* white */
+    --muted-foreground: 0 0% 35%;       /* dark (black-ish) for muted text */
+    --accent: 142 60% 36%;              /* reuse green */
+    --accent-foreground: 0 0% 100%;     /* white */
+    --destructive: 0 0% 0%;             /* black (not used much) */
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 90%;                 /* light (near white) */
+    --input: 0 0% 100%;                 /* white */
+    --ring: 142 60% 36%;                /* green */
     --radius: 0.75rem;
 
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 240 5.9% 10%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 240 4.8% 95.9%;
-    --sidebar-accent-foreground: 240 5.9% 10%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 0 0% 0%;
+    --sidebar-primary: 142 60% 36%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 142 60% 36%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 0 0% 90%;
+    --sidebar-ring: 142 60% 36%;
   }
 
   .dark {
@@ -81,6 +93,47 @@
     @apply bg-background text-foreground transition-colors duration-300;
   }
 
+  /* Typography: apply Inclusive Sans to body and Super Bubble to section headers. */
+  body {
+    font-family: 'Inclusive Sans', sans-serif;
+  }
+
+  h1, h2, h3, .section-heading {
+    font-family: 'Super Bubble', cursive, sans-serif !important;
+  }
+
+  /* Preserve hero section typography (keep original slab/serif fonts) */
+  .hero-section h1,
+  .hero-section h2,
+  .hero-section h3,
+  .hero-section p {
+    font-family: 'Roboto Slab', 'Playfair Display', serif !important;
+  }
+
+  /* Ensure form controls and buttons inherit the body font for consistency */
+  input,
+  textarea,
+  select,
+  button {
+    font-family: 'Inclusive Sans', sans-serif;
+  }
+
+  /* Force site-wide body font to Inclusive Sans (strong specificity to override utility classes) */
+  :where(body, p, a, li, span, div, button, input, textarea, select, label, th, td) {
+    font-family: 'Inclusive Sans', sans-serif !important;
+  }
+
+  /* Force headers to use Super Bubble */
+  :where(h1, h2, h3, h4, h5, h6, .section-heading) {
+    font-family: 'Super Bubble', cursive, sans-serif !important;
+  }
+
+  /* Explicitly preserve hero section typography for all descendants */
+  .hero-section,
+  .hero-section * {
+    font-family: 'Roboto Slab', 'Playfair Display', serif !important;
+  }
+
   .dark :is(.bg-white, .bg-white\/90, .bg-white\/80, .bg-white\/70, .bg-white\/50, .bg-gray-50, .bg-gray-100, .bg-neutral-50, .bg-neutral-100, .bg-slate-50, .bg-slate-100) {
     background-color: hsl(var(--card)) !important;
   }
@@ -105,6 +158,28 @@
   .dark .hero-card-inner-white {
     background-color: #fff !important;
     border-color: #e5e7eb !important;
+  }
+
+  /* Ensure elements using Tailwind white/near-white utilities match site background in light mode */
+  :root:not(.dark) :is(.bg-white, .bg-white\/90, .bg-white\/80, .bg-white\/70, .bg-white\/50, .bg-gray-50, .bg-gray-100, .bg-neutral-50, .bg-neutral-100, .bg-slate-50, .bg-slate-100) {
+    background-color: hsl(var(--background)) !important;
+  }
+
+  /* Replace peach-like button backgrounds with #512da8 in light mode */
+  :root:not(.dark) :is(
+    button.bg-white,
+    a.bg-white,
+    [role="button"].bg-white,
+    button.bg-white\/90,
+    a.bg-white\/90,
+    [role="button"].bg-white\/90,
+    button.bg-gray-50,
+    a.bg-gray-50,
+    [role="button"].bg-gray-50
+  ) {
+    background-color: #512da8 !important;
+    border-color: #512da8 !important;
+    color: #ffffff !important;
   }
 
   /* Helper to keep certain UI panels/cards white in both modes */
@@ -141,6 +216,12 @@
 
   .dark .invoice-box .amount {
     color: #e6eef8 !important;
+  }
+
+  /* Footer specific: force these blocks to use the secondary site font (Inclusive Sans) */
+  .footer-second-font,
+  .footer-second-font * {
+    font-family: 'Inclusive Sans', sans-serif !important;
   }
 
   :where(p, span, li, h1, h2, h3, h4, h5, h6, a, button, label, td, th) {

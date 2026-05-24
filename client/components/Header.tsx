@@ -100,7 +100,7 @@ export default function Header() {
               The Archive
             </NavLink>
             <NavLink to="/identity-engineering" className={navLinkClasses}>
-              The Studio
+              The Kitchen
             </NavLink>
             {isConnected && (
               <NavLink to="/dashboard" className={navLinkClasses}>
@@ -172,7 +172,7 @@ export default function Header() {
               The Archive
             </NavLink>
             <NavLink to="/identity-engineering" className={navLinkClasses} onClick={() => setIsMenuOpen(false)}>
-              The Studio
+              The Kitchen
             </NavLink>
             {isConnected && (
               <NavLink to="/dashboard" className={navLinkClasses} onClick={() => setIsMenuOpen(false)}>

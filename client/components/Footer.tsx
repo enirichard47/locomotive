@@ -41,8 +41,8 @@ export default function Footer() {
           </div>
 
           {/* Platform Links */}
-          <div>
-            <h4 className="font-serif text-xl mb-8 italic">Platform</h4>
+          <div className="footer-second-font">
+            <h4 className="text-xl mb-8">Platform</h4>
             <ul className="space-y-4">
               <li>
                 <Link to="/merch-designs" className="text-sm text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--primary))] transition-colors uppercase tracking-widest">
@@ -51,7 +51,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link to="/identity-engineering" className="text-sm text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--primary))] transition-colors uppercase tracking-widest">
-                  The Studio
+                  The Kitchen
                 </Link>
               </li>
               {isConnected && (
@@ -65,8 +65,8 @@ export default function Footer() {
           </div>
 
           {/* Resources Links */}
-          <div>
-            <h4 className="font-serif text-xl mb-8 italic">Resources</h4>
+          <div className="footer-second-font">
+            <h4 className="text-xl mb-8">Resources</h4>
             <ul className="space-y-4">
               <li>
                 <a href="/#faq" className="text-sm text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--primary))] transition-colors uppercase tracking-widest">

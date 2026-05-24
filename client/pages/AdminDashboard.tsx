@@ -71,12 +71,12 @@ export default function AdminDashboard() {
       <div className="min-h-screen bg-[hsl(var(--background))] text-[hsl(var(--foreground))] flex flex-col">
         <AdminHeader />
         <main className="flex-1 flex items-center justify-center max-w-xl mx-auto w-full px-4 py-28">
-          <div className="border border-red-500/20 bg-red-500/[0.02] p-12 text-center w-full">
-            <span className="text-[9px] font-bold uppercase tracking-[0.4em] text-red-600 block mb-4">
+          <div className="border border-green-500/20 bg-green-500/[0.02] p-12 text-center w-full">
+            <span className="text-[9px] font-bold uppercase tracking-[0.4em] text-green-600 block mb-4">
               Security Alert
             </span>
             <h1 className="font-serif text-4xl font-bold leading-tight uppercase text-black mb-4">
-              Access <span className="italic font-light text-red-600">Denied</span>
+              Access <span className="italic font-light text-green-600">Denied</span>
             </h1>
             <p className="text-gray-500 font-serif italic text-sm mb-8 leading-relaxed">
               "Your connected wallet address is not registered in the control list of administrators. Verify your credentials."

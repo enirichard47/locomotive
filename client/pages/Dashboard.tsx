@@ -336,7 +336,7 @@ export default function Dashboard() {
       case "pending":
         return "text-orange-500 bg-orange-500/10";
       case "cancelled":
-        return "text-red-500 bg-red-500/10";
+        return "text-green-500 bg-green-500/10";
       default:
         return "text-gray-500 bg-gray-500/10";
     }

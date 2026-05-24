@@ -165,9 +165,9 @@ export default function Settings() {
 
         {/* Section Header */}
         <div className="border-b border-gray-200 pb-12 mb-20">
-          <span className="text-[10px] font-bold uppercase tracking-[0.5em] text-red-600 mb-4 block">Preferences</span>
+          <span className="text-[10px] font-bold uppercase tracking-[0.5em] text-green-600 mb-4 block">Preferences</span>
           <h1 className="font-serif text-5xl sm:text-7xl uppercase tracking-tighter mb-4 leading-none">
-            Your <span className="italic font-light text-red-600 pr-2">Profile</span> & <br />Settings
+            Your <span className="italic font-light text-green-600 pr-2">Profile</span> & <br />Settings
           </h1>
           <p className="text-gray-500 font-serif italic text-lg max-w-md">
             Configure your notification preferences, default shipping details, and regional currency settings.
@@ -248,7 +248,7 @@ export default function Settings() {
                     <Switch
                       checked={Boolean(settings[item.key as BooleanSettingKey])}
                       onCheckedChange={() => handleToggle(item.key as BooleanSettingKey)}
-                      className="data-[state=checked]:bg-red-600"
+                      className="data-[state=checked]:bg-green-600"
                     />
                   </div>
                 ))}
@@ -271,7 +271,7 @@ export default function Settings() {
                   <Switch
                     checked={settings.useSavedAddressByDefault}
                     onCheckedChange={() => handleToggle("useSavedAddressByDefault")}
-                    className="data-[state=checked]:bg-red-600"
+                    className="data-[state=checked]:bg-green-600"
                   />
                 </div>
 
@@ -365,12 +365,12 @@ export default function Settings() {
                                       setIsCityOpen(false);
                                       setCitySearch("");
                                     }}
-                                    className={`w-full px-6 py-3 text-left font-serif text-base italic transition-colors hover:bg-red-50 hover:text-red-600 flex justify-between items-center ${
-                                      settings.defaultDeliveryDetails.city === city.name ? "bg-gray-50 text-red-600 font-bold" : "text-black"
+                                    className={`w-full px-6 py-3 text-left font-serif text-base italic transition-colors hover:bg-green-50 hover:text-green-600 flex justify-between items-center ${
+                                      settings.defaultDeliveryDetails.city === city.name ? "bg-gray-50 text-green-600 font-bold" : "text-black"
                                     }`}
                                   >
                                     <span>{city.name}</span>
-                                    {settings.defaultDeliveryDetails.city === city.name && <Check className="w-3.5 h-3.5 text-red-600" />}
+                                    {settings.defaultDeliveryDetails.city === city.name && <Check className="w-3.5 h-3.5 text-green-600" />}
                                   </button>
                                 ))}
                               {redspeedCities.filter(c => c.abbr || c.name).filter(c => (c.name || "").toLowerCase().includes(citySearch.toLowerCase())).length === 0 && (
@@ -434,7 +434,7 @@ export default function Settings() {
                 <Switch
                   checked={settings.requireCheckoutConfirmation}
                   onCheckedChange={() => handleToggle("requireCheckoutConfirmation")}
-                  className="data-[state=checked]:bg-red-600"
+                  className="data-[state=checked]:bg-green-600"
                 />
               </div>
             </section>
@@ -518,7 +518,7 @@ export default function Settings() {
                 <button
                   type="button"
                   onClick={handleDisconnectWallet}
-                  className="inline-flex items-center gap-2 px-6 py-3 border border-red-200 hover:border-red-600 text-red-600 font-bold uppercase tracking-widest text-[9px] hover:bg-red-50 transition-colors bg-white"
+                  className="inline-flex items-center gap-2 px-6 py-3 border border-green-200 hover:border-green-600 text-green-600 font-bold uppercase tracking-widest text-[9px] hover:bg-green-50 transition-colors bg-white"
                 >
                   <Shield className="w-3.5 h-3.5" />
                   Disconnect Wallet
@@ -532,7 +532,7 @@ export default function Settings() {
                 type="button"
                 onClick={handleSave}
                 disabled={!isDirty}
-                className="inline-flex items-center justify-center px-16 py-5 bg-black text-white hover:bg-red-600 font-bold uppercase tracking-[0.5em] text-[11px] transition-all duration-700 rounded-sm shadow-xl disabled:bg-gray-100 disabled:text-gray-400 disabled:shadow-none disabled:cursor-not-allowed group"
+                className="inline-flex items-center justify-center px-16 py-5 bg-black text-white hover:bg-green-600 font-bold uppercase tracking-[0.5em] text-[11px] transition-all duration-700 rounded-sm shadow-xl disabled:bg-gray-100 disabled:text-gray-400 disabled:shadow-none disabled:cursor-not-allowed group"
               >
                 <Save className="w-3.5 h-3.5 mr-2 group-hover:rotate-12 transition-transform" />
                 {isDirty ? "Save Settings" : "Saved"}

@@ -44,14 +44,14 @@ export default function HateCollection() {
                 className="text-center relative z-10"
               >
                 <div className="inline-flex items-center gap-4 mb-12">
-                  <span className="text-[11px] font-bold uppercase tracking-[0.6em] text-red-600">The Signature Series</span>
-                  <div className="w-12 h-[1px] bg-red-600/30" />
+                  <span className="text-[11px] font-bold uppercase tracking-[0.6em] text-[hsl(var(--primary))]">The Signature Series</span>
+                  <div className="w-12 h-[1px] bg-[hsl(var(--primary))]/30" />
                 </div>
                 
                 <h1 className="text-4xl xs:text-5xl sm:text-[6vw] font-normal leading-[0.95] tracking-tighter uppercase text-black mb-16">
                   <span className="font-slab">Embody Your Brand</span> <br />
                   <span className="text-xl sm:text-[2.5vw] text-gray-400 block font-light tracking-[0.3em] uppercase mt-4 mb-2 font-serif">with</span>
-                  <span className="italic text-red-600 font-light pr-4 font-serif">Pure Identity</span>
+                  <span className="italic text-[hsl(var(--primary))] font-light pr-4 font-serif">Pure Identity</span>
                 </h1>
                 
                  <div className="max-w-xl mx-auto border-l border-gray-300 pl-6 sm:pl-12 py-4 text-left mb-20">
@@ -62,12 +62,12 @@ export default function HateCollection() {
                 
                 <div className="flex items-center justify-center gap-8 sm:gap-20">
                   <div className="text-center group">
-                    <span className="block text-[10px] font-bold uppercase tracking-[0.3em] text-gray-500 mb-2 group-hover:text-red-600 transition-colors">Sale Price</span>
+                    <span className="block text-[10px] font-bold uppercase tracking-[0.3em] text-gray-500 mb-2 group-hover:text-[hsl(var(--primary))] transition-colors">Sale Price</span>
                     <span className="font-serif text-5xl italic text-black tracking-tighter">${(collectionPrice ?? 0).toFixed(0)}</span>
                   </div>
                   <div className="w-[1px] h-16 bg-gray-300 rotate-12" />
                   <div className="text-center group">
-                    <span className="block text-[10px] font-bold uppercase tracking-[0.3em] text-gray-500 mb-2 group-hover:text-red-600 transition-colors">Status</span>
+                    <span className="block text-[10px] font-bold uppercase tracking-[0.3em] text-gray-500 mb-2 group-hover:text-[hsl(var(--primary))] transition-colors">Status</span>
                     <span className="font-serif text-5xl italic text-black tracking-tighter">Available</span>
                   </div>
                 </div>
@@ -92,7 +92,7 @@ export default function HateCollection() {
                 repeat: Infinity, 
                 ease: "easeInOut" 
               }}
-              className="max-w-5xl mx-auto rounded-full border border-red-50 bg-red-50/30 px-8 py-3 text-center text-red-800/60 text-xs font-bold uppercase tracking-widest"
+              className="max-w-5xl mx-auto rounded-full border border-[hsl(var(--primary))]/20 bg-[hsl(var(--primary))]/10 px-8 py-3 text-center text-[hsl(var(--primary))]/80 text-xs font-bold uppercase tracking-widest"
             >
               Collection Open — Limited time pricing in effect.
             </motion.div>
@@ -110,26 +110,42 @@ export default function HateCollection() {
                 transition={{ duration: 1 }}
               >
                 <h2 className="font-serif text-3xl sm:text-6xl text-black mb-8 leading-tight">
-                  The Art of <br />
-                  <span className="italic font-light">Self Expression</span>
+                  About the <br />
+                  <span className="italic font-light text-[hsl(var(--primary))]">Hate Collection</span>
                 </h2>
-                 <p className="text-xl text-gray-700 font-serif leading-relaxed mb-10 italic">
-                  The "Hate" Collection represents bold identities and unapologetic self-expression. Purpose-driven apparel designed for those who aren't afraid to stand out.
+                <p className="text-2xl text-black font-serif leading-relaxed mb-6 italic">
+                  Embody Your Brand. Live Your Purpose.
+                </p>
+                <p className="text-base text-gray-700 leading-relaxed mb-5">
+                  The Hate Collection is not just our first drop - it is a statement. Born from the realization that real growth attracts real resistance, this collection is for creators, founders, builders, and visionaries who understand that criticism is the tax you pay for having a voice.
+                </p>
+                <p className="text-base text-gray-700 leading-relaxed mb-5">
+                  Every piece in this limited collection is intentionally designed to turn friction into fuel. The bold graphics, premium materials, and unapologetic messaging serve as daily armor - reminding the wearer that their purpose is louder than the noise around them.
+                </p>
+                <p className="text-base text-gray-700 leading-relaxed mb-5">
+                  This is not merch made to blend in. This is clothing engineered for those who refuse to shrink.
+                </p>
+                <p className="text-base text-gray-700 leading-relaxed mb-8">
+                  The Hate Collection celebrates the courage it takes to stand out, speak up, and stay authentic when the world would rather you stay quiet. Whether you are getting hated on for your ideas, ambition, style, or simply for existing as your full self - keep going.
                 </p>
                 
-                <div className="space-y-6">
+                <div className="space-y-5">
                   {[
-                    "Premium fabric engineering",
-                    "Signature anatomical silhouettes",              
-                    "High-quality industrial textures",
-                    "Custom mission statement options",
+                    "Limited Edition - Only available during this presale window",
+                    "Premium Quality - Heavyweight fabrics, precise embroidery, and durable construction",
+                    "2 Signature Items - Designed as collectibles that carry meaning",
+                    "50% Presale Privilege - Early access pricing for those who move first",
                   ].map((item, idx) => (
                     <div key={idx} className="flex items-center gap-6 group">
-                      <div className="w-1.5 h-1.5 bg-red-600 rounded-full group-hover:scale-150 transition-transform" />
-                      <span className="text-sm font-bold uppercase tracking-[0.2em] text-black/60 group-hover:text-black transition-colors">{item}</span>
+                      <div className="w-1.5 h-1.5 bg-[hsl(var(--primary))] rounded-full group-hover:scale-150 transition-transform" />
+                      <span className="text-sm font-bold uppercase tracking-[0.1em] text-black/70 group-hover:text-black transition-colors">{item}</span>
                     </div>
                   ))}
                 </div>
+
+                <p className="mt-10 text-base text-gray-700 leading-relaxed">
+                  This is the beginning of something bigger. The Hate Collection marks the first chapter of Locomotive's mission: creating wearable identity for those building legacy in real time. Wear it loud. Wear it proud. Wear it like you mean it. They can hate. You will still create.
+                </p>
               </motion.div>
 
               <motion.div
@@ -143,8 +159,8 @@ export default function HateCollection() {
                   <img src={collectionImage} alt="Hate collection preview" className="w-full h-full object-cover" />
                 </div>
                 {/* Decorative Elements */}
-                <div className="absolute -top-12 -right-12 w-64 h-64 border border-red-100 rounded-full pointer-events-none -z-0" />
-                <div className="absolute -bottom-8 -left-8 font-serif text-9xl text-red-600/5 italic pointer-events-none select-none">HATE</div>
+                <div className="absolute -top-12 -right-12 w-64 h-64 border border-[hsl(var(--primary))]/20 rounded-full pointer-events-none -z-0" />
+                <div className="absolute -bottom-8 -left-8 font-serif text-9xl text-[hsl(var(--primary))]/10 italic pointer-events-none select-none">HATE</div>
               </motion.div>
             </div>
           </div>
@@ -155,7 +171,7 @@ export default function HateCollection() {
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-24 gap-8">
               <div className="max-w-2xl">
-                <span className="text-[10px] font-bold uppercase tracking-[0.5em] text-red-600 mb-4 block">The Selection</span>
+                <span className="text-[10px] font-bold uppercase tracking-[0.5em] text-[hsl(var(--primary))] mb-4 block">The Selection</span>
                 <h2 className="font-serif text-4xl sm:text-7xl text-black leading-none uppercase tracking-tighter">
                   Featured <br />
                   <span className="italic font-light">Items</span>
@@ -202,7 +218,7 @@ export default function HateCollection() {
                       </div>
                       <div className="text-right">
                         <p className="font-serif text-2xl text-black tracking-tighter mb-1">${item.price.toFixed(0)}</p>
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-red-500 line-through">
+                        <p className="text-[10px] font-bold uppercase tracking-widest text-[hsl(var(--primary))]/70 line-through">
                           ${(item.price * 2).toFixed(0)}
                         </p>
                       </div>
@@ -215,7 +231,7 @@ export default function HateCollection() {
                         price: item.price,
                         image: item.image,
                       })}
-                      className="w-full py-4 bg-black text-white text-[10px] font-bold uppercase tracking-[0.4em] hover:bg-red-600 transition-all duration-500 text-center rounded-sm shadow-sm"
+                      className="w-full py-4 bg-black text-white text-[10px] font-bold uppercase tracking-[0.4em] hover:bg-[hsl(var(--primary))] transition-all duration-500 text-center rounded-sm shadow-sm"
                     >
                       Buy Now
                     </Link>
@@ -232,13 +248,13 @@ export default function HateCollection() {
             <div className="flex flex-col items-center text-center">
               <h2 className="font-serif text-4xl sm:text-[10vw] font-normal leading-none tracking-tighter uppercase mb-16">
                 Choose Your <br />
-                <span className="italic text-red-600">Own Path</span>
+                <span className="italic text-[hsl(var(--primary))]">Own Path</span>
               </h2>
               
               <div className="flex flex-col sm:flex-row gap-8">
                 <Link
                   to="/identity-engineering"
-                  className="px-12 py-5 bg-white text-black font-bold text-xs uppercase tracking-[0.5em] hover:bg-red-600 hover:text-white transition-all duration-500"
+                  className="px-12 py-5 bg-white text-black font-bold text-xs uppercase tracking-[0.5em] hover:bg-[hsl(var(--primary))] hover:text-white transition-all duration-500"
                 >
                   Custom Design
                 </Link>
@@ -253,7 +269,7 @@ export default function HateCollection() {
           </div>
           
           {/* Abstract background elements */}
-          <div className="absolute top-0 right-0 w-1/2 h-full bg-red-600/10 blur-[120px] -z-0 opacity-50" />
+          <div className="absolute top-0 right-0 w-1/2 h-full bg-[hsl(var(--primary))]/20 blur-[120px] -z-0 opacity-50" />
           <div className="absolute bottom-0 left-0 w-1/2 h-full bg-gray-900/50 -z-0" />
         </section>
       </main>

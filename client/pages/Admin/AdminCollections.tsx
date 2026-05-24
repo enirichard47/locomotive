@@ -146,7 +146,7 @@ function FeaturedItemsEditor({
                 <button
                   type="button"
                   onClick={() => onRemove(item.id)}
-                  className="text-[10px] font-bold uppercase tracking-widest text-red-500 hover:text-red-700 transition"
+                  className="text-[10px] font-bold uppercase tracking-widest text-green-500 hover:text-green-700 transition"
                 >
                   Remove
                 </button>
@@ -499,8 +499,8 @@ export default function AdminCollections() {
       <div className="min-h-screen bg-[hsl(var(--background))] flex flex-col">
         <AdminHeader />
         <main className="flex-1 flex items-center justify-center max-w-xl mx-auto w-full px-4 py-28 text-center">
-          <div className="border border-red-500/20 bg-red-500/[0.02] p-12 text-center w-full">
-            <p className="text-red-500 font-serif text-sm">Access denied.</p>
+          <div className="border border-green-500/20 bg-green-500/[0.02] p-12 text-center w-full">
+            <p className="text-green-500 font-serif text-sm">Access denied.</p>
           </div>
         </main>
       </div>
@@ -809,7 +809,7 @@ export default function AdminCollections() {
                             {collection.source === "admin" && (
                               <button
                                 onClick={() => handleDelete(collection.id)}
-                                className="w-8 h-8 flex items-center justify-center border border-gray-100 hover:border-red-500 text-gray-400 hover:text-red-500 transition"
+                                className="w-8 h-8 flex items-center justify-center border border-gray-100 hover:border-green-500 text-gray-400 hover:text-green-500 transition"
                                 title="Delete Lookbook"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />

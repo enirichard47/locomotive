@@ -26,7 +26,7 @@ const statusColors: Record<OrderStatus, string> = {
   paid: "bg-emerald-50 text-emerald-800 border-emerald-250",
   shipped: "bg-purple-50 text-purple-700 border-purple-200",
   delivered: "bg-gray-900 text-white border-black",
-  cancelled: "bg-red-50 text-red-700 border-red-200",
+  cancelled: "bg-green-50 text-green-700 border-green-200",
 };
 
 function escapeCsv(value: string | number) {
@@ -337,8 +337,8 @@ export default function AdminOrders() {
       <div className="min-h-screen bg-[hsl(var(--background))] flex flex-col">
         <AdminHeader />
         <main className="flex-1 flex items-center justify-center max-w-xl mx-auto w-full px-4 py-28 text-center">
-          <div className="border border-red-500/20 bg-red-500/[0.02] p-12 text-center w-full">
-            <p className="text-red-500 font-serif text-sm">Access denied.</p>
+          <div className="border border-green-500/20 bg-green-500/[0.02] p-12 text-center w-full">
+            <p className="text-green-500 font-serif text-sm">Access denied.</p>
           </div>
         </main>
       </div>
@@ -383,7 +383,7 @@ export default function AdminOrders() {
             <button
               onClick={handleClearAllOrders}
               disabled={isClearingOrders || orders.length === 0}
-              className="px-6 py-3 border border-red-200 text-red-700 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-red-50 transition disabled:opacity-50"
+              className="px-6 py-3 border border-green-200 text-green-700 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-green-50 transition disabled:opacity-50"
             >
               {isClearingOrders ? "Clearing..." : "Reset All Orders"}
             </button>
@@ -619,7 +619,7 @@ export default function AdminOrders() {
                                 <PopoverTrigger asChild>
                                   <button
                                     type="button"
-                                    className="inline-flex items-center gap-1.5 text-[8px] bg-red-50 text-red-700 border border-red-150 px-2 py-0.5 font-bold uppercase tracking-wider"
+                                    className="inline-flex items-center gap-1.5 text-[8px] bg-green-50 text-green-700 border border-green-150 px-2 py-0.5 font-bold uppercase tracking-wider"
                                     aria-label="Pickup failure details"
                                   >
                                     <AlertTriangle className="w-2.5 h-2.5" />
@@ -628,7 +628,7 @@ export default function AdminOrders() {
                                 </PopoverTrigger>
                                 <PopoverContent className="w-[20rem] p-4 rounded-none border-gray-200 bg-white">
                                   <div className="text-xs space-y-2">
-                                    <p className="font-bold text-red-700">{failureReason}</p>
+                                    <p className="font-bold text-green-700">{failureReason}</p>
                                     <p className="text-[10px] text-gray-400">Waybill: {waybill || "—"}</p>
                                     <pre className="text-[10px] bg-gray-50 border border-gray-100 rounded p-2 max-h-40 overflow-auto">
 {JSON.stringify(order.redspeed?.shipmentPayload ?? order.redspeed?.trackingStatus ?? "", null, 2)}

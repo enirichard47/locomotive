@@ -90,8 +90,8 @@ export default function Merch() {
                 className="text-center relative z-10"
               >
                 <div className="inline-flex items-center gap-4 mb-12">
-                  <span className="text-[11px] font-bold uppercase tracking-[0.6em] text-red-600">The Full Store</span>
-                  <div className="w-12 h-[1px] bg-red-600/30" />
+                  <span className="text-[11px] font-bold uppercase tracking-[0.6em] text-green-600">The Full Store</span>
+                  <div className="w-12 h-[1px] bg-green-600/30" />
                 </div>
                 
                 <h1 className="font-serif text-5xl xs:text-6xl sm:text-[10vw] font-normal leading-[0.85] tracking-tighter uppercase text-black mb-16">
@@ -107,12 +107,12 @@ export default function Merch() {
                 
                 <div className="flex items-center justify-center gap-20">
                   <div className="text-center group">
-                    <span className="block text-[10px] font-bold uppercase tracking-[0.3em] text-gray-500 mb-2 group-hover:text-red-600 transition-colors">Collections</span>
+                    <span className="block text-[10px] font-bold uppercase tracking-[0.3em] text-gray-500 mb-2 group-hover:text-green-600 transition-colors">Collections</span>
                     <span className="font-serif text-5xl italic text-black tracking-tighter">{collections.length}</span>
                   </div>
                   <div className="w-[1px] h-16 bg-gray-300 rotate-12" />
                   <div className="text-center group">
-                    <span className="block text-[10px] font-bold uppercase tracking-[0.3em] text-gray-500 mb-2 group-hover:text-red-600 transition-colors">Status</span>
+                    <span className="block text-[10px] font-bold uppercase tracking-[0.3em] text-gray-500 mb-2 group-hover:text-green-600 transition-colors">Status</span>
                     <span className="font-serif text-5xl italic text-black tracking-tighter">Active</span>
                   </div>
                 </div>
@@ -148,7 +148,7 @@ export default function Merch() {
                       <button
                         key={opt}
                         onClick={() => setAvailability(opt as any)}
-                        className={`text-[10px] font-bold uppercase tracking-widest transition-all ${availability === opt ? "text-red-600 underline underline-offset-4" : "text-gray-400 hover:text-black"}`}
+                        className={`text-[10px] font-bold uppercase tracking-widest transition-all ${availability === opt ? "text-green-600 underline underline-offset-4" : "text-gray-400 hover:text-black"}`}
                       >
                         {opt}
                       </button>
@@ -201,7 +201,7 @@ export default function Merch() {
                       />
                       <div className="absolute inset-0 bg-black/5" />
                       <div className="absolute inset-0 flex items-center justify-center">
-                        <span className="px-8 py-3 bg-white/90 backdrop-blur-sm text-[10px] font-bold uppercase tracking-[0.4em] text-orange-600">
+                        <span className="px-8 py-3 bg-[#512da8]/90 border border-[#512da8] backdrop-blur-sm text-[10px] font-bold uppercase tracking-[0.4em] text-white rounded-sm shadow-lg">
                           Coming Soon
                         </span>
                       </div>
@@ -219,7 +219,7 @@ export default function Merch() {
 
                   <div className="relative border-l border-gray-300 pl-8">
                     <div className="flex justify-between items-baseline mb-4">
-                      <span className="text-[10px] font-bold uppercase tracking-[0.5em] text-red-600 block">
+                      <span className="text-[10px] font-bold uppercase tracking-[0.5em] text-green-600 block">
                         Release {idx + 1}
                       </span>
                       <span className="text-[9px] font-slab uppercase tracking-[0.2em] text-gray-400">
@@ -228,7 +228,7 @@ export default function Merch() {
                     </div>
                     {collection.comingSoon ? (
                       <div className="block cursor-default">
-                        <h3 className="font-serif text-3xl sm:text-5xl text-gray-400 mb-4">
+                        <h3 className={`font-serif text-3xl sm:text-5xl mb-4 ${collection.path.includes("manga") ? "text-black" : "text-gray-400"}`}>
                           {collection.name}
                         </h3>
                       </div>
@@ -253,7 +253,7 @@ export default function Merch() {
                           Launching soon
                         </span>
                       ) : (
-                        <Link to={collection.path} className="text-[10px] font-bold uppercase tracking-[0.3em] text-gray-500 hover:text-red-600 transition-colors">
+                        <Link to={collection.path} className="text-[10px] font-bold uppercase tracking-[0.3em] text-gray-500 hover:text-green-600 transition-colors">
                           View Collection
                         </Link>
                       )}
@@ -275,16 +275,16 @@ export default function Merch() {
         <section className="py-40 bg-black text-white overflow-hidden relative">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <div className="flex flex-col items-center text-center">
-              <span className="text-[10px] font-bold uppercase tracking-[0.6em] text-red-600 mb-12">The Studio</span>
+              <span className="text-[10px] font-bold uppercase tracking-[0.6em] text-green-600 mb-12">The Studio</span>
               <h2 className="font-serif text-4xl sm:text-[10vw] font-normal leading-none tracking-tighter uppercase mb-16">
                 Custom <br />
-                <span className="italic text-red-600">Designs</span>
+                <span className="italic text-green-600">Designs</span>
               </h2>
               
               <div className="flex flex-col sm:flex-row gap-8">
                 <Link
                   to="/identity-engineering"
-                  className="px-12 py-5 bg-white text-black font-bold text-xs uppercase tracking-[0.5em] hover:bg-red-600 hover:text-white transition-all duration-500"
+                  className="px-12 py-5 bg-white text-black font-bold text-xs uppercase tracking-[0.5em] hover:bg-green-600 hover:text-white transition-all duration-500"
                 >
                   Customize Now
                 </Link>
@@ -299,7 +299,7 @@ export default function Merch() {
           </div>
           
           <div className="absolute top-0 left-0 w-full h-full opacity-20 pointer-events-none">
-            <div className="absolute top-0 right-0 w-1/2 h-full bg-red-600/20 blur-[120px]" />
+            <div className="absolute top-0 right-0 w-1/2 h-full bg-green-600/20 blur-[120px]" />
           </div>
         </section>
       </main>
