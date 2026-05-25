@@ -150,7 +150,7 @@ export default function Notifications() {
                     <p className="text-sm text-gray-500 font-light leading-relaxed">
                       {notification.kind === "delivery" 
                         ? `Great news! Your custom ${notification.itemName} has been processed under status "${notification.status}" and is heading to your designated address.`
-                        : `Your creation "${notification.itemName}" has completed its status check and is verified as "${notification.status}" by the studio.`}
+                        : `Your creation "${notification.itemName}" has completed its status check and is verified as "${notification.status}" by the kitchen.`}
                     </p>
                   </div>
 

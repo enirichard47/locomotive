@@ -90,7 +90,7 @@ export default function Footer() {
         {/* Bottom Bar */}
         <div className="pt-12 border-t border-[hsl(var(--border))] flex flex-col md:flex-row justify-between items-center gap-6">
           <p className="text-[10px] text-[hsl(var(--muted-foreground))] uppercase tracking-[0.3em]">
-            &copy; {new Date().getFullYear()} Locomotive. All rights reserved.
+            &copy; {new Date().getFullYear()} Stuph Chain LLC. All rights reserved.
           </p>
         </div>
       </div>

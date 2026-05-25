@@ -105,12 +105,13 @@ export default function Merch() {
                   </p>
                 </div>
                 
-                <div className="flex items-center justify-center gap-20">
+                <div className="flex flex-col sm:flex-row items-center justify-center gap-8 sm:gap-20">
                   <div className="text-center group">
                     <span className="block text-[10px] font-bold uppercase tracking-[0.3em] text-gray-500 mb-2 group-hover:text-green-600 transition-colors">Collections</span>
                     <span className="font-serif text-5xl italic text-black tracking-tighter">{collections.length}</span>
                   </div>
-                  <div className="w-[1px] h-16 bg-gray-300 rotate-12" />
+                  <div className="hidden sm:block w-[1px] h-16 bg-gray-300 rotate-12" />
+                  <div className="sm:hidden h-[1px] w-12 bg-gray-300" />
                   <div className="text-center group">
                     <span className="block text-[10px] font-bold uppercase tracking-[0.3em] text-gray-500 mb-2 group-hover:text-green-600 transition-colors">Status</span>
                     <span className="font-serif text-5xl italic text-black tracking-tighter">Active</span>
@@ -275,7 +276,7 @@ export default function Merch() {
         <section className="py-40 bg-black text-white overflow-hidden relative">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <div className="flex flex-col items-center text-center">
-              <span className="text-[10px] font-bold uppercase tracking-[0.6em] text-green-600 mb-12">The Studio</span>
+              <span className="text-[10px] font-bold uppercase tracking-[0.6em] text-green-600 mb-12">The Kitchen</span>
               <h2 className="font-serif text-4xl sm:text-[10vw] font-normal leading-none tracking-tighter uppercase mb-16">
                 Custom <br />
                 <span className="italic text-green-600">Designs</span>

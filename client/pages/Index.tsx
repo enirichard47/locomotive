@@ -302,7 +302,7 @@ export default function Index() {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
           <div className="grid lg:grid-cols-12 gap-16 lg:gap-20 items-center">
             {/* Video Column */}
-            <div className="lg:col-span-7 xl:col-span-8 relative aspect-video rounded-3xl overflow-hidden bg-black shadow-[0_30px_70px_-15px_rgba(0,0,0,0.3)] group border border-[hsl(var(--border))]">
+            <div className="lg:col-span-7 xl:col-span-8 relative aspect-[9/16] rounded-3xl overflow-hidden bg-black shadow-[0_30px_70px_-15px_rgba(0,0,0,0.3)] group border border-[hsl(var(--border))]">
 
               <video 
                 ref={videoRef}
