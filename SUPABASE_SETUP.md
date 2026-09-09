@@ -81,6 +81,17 @@ CREATE TABLE products (
 
 ### 5. Enable Row Level Security (RLS)
 
+The project stores uploaded collection and product images in a public Storage bucket named `uploads`. The bootstrap script creates it automatically. If the database tables were already created from an older version of this guide, run this in the Supabase SQL Editor:
+
+```sql
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('uploads', 'uploads', true, 52428800, array['image/*']::text[])
+on conflict (id) do update set
+  public = excluded.public,
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
+```
+
 For production security, enable RLS on your tables:
 
 1. Go to **Authentication** → **Policies** in Supabase Dashboard

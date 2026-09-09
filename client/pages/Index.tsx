@@ -283,7 +283,7 @@ export default function Index() {
               Signature <span className="italic text-[hsl(var(--primary))] font-light">Drop</span> <br />
               Hate Caps
             </h2>
-            <p className="text-xl text-white/60 mb-16 font-serif italic max-w-2xl mx-auto leading-relaxed">
+            <p className="text-xl text-white/60 mb-16 footer-second-font italic max-w-2xl mx-auto leading-relaxed">
               Red and multi-tone caps from the Hate Collection. Engineered for those who lead from the front. Bold embroidery that says you are here to be remembered.
             </p>
             <Link

@@ -33,6 +33,18 @@ export interface GenerateMockupResponse {
     back: string;
   };
   error?: string;
+  paymentRequired?: boolean;
+  remainingTrials?: number | null;
+  unlockPriceUsd?: number;
+  unlockMessage?: string;
+}
+
+export interface DesignAccessConfirmResponse {
+  success: boolean;
+  paid: boolean;
+  walletAddress?: string;
+  whatsappUrl?: string | null;
+  error?: string;
 }
 
 export interface DeliveryDetails {

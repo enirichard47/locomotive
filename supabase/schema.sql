@@ -4,6 +4,16 @@
 create extension if not exists pgcrypto;
 
 -- ----------
+-- Storage
+-- ----------
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('uploads', 'uploads', true, 52428800, array['image/*']::text[])
+on conflict (id) do update set
+  public = excluded.public,
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
+
+-- ----------
 -- Enums
 -- ----------
 do $$
@@ -44,6 +54,9 @@ create table if not exists public.users_profile (
   id uuid primary key default gen_random_uuid(),
   email text unique,
   wallet_address text unique not null,
+  mockup_trials_used integer not null default 0,
+  mockup_access_paid boolean not null default false,
+  mockup_access_paid_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );

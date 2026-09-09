@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowRight, Zap, AlertCircle, ShoppingBag } from "lucide-react";
+import { ArrowRight, Zap, AlertCircle, ShoppingBag, Palette } from "lucide-react";
 import Header from "@/components/Header";
 import { useWallet } from "@/contexts/WalletContext";
 import Footer from "@/components/Footer";
@@ -10,39 +10,192 @@ import { apiFetch } from "@/lib/storefront";
 
 export default function CustomMade() {
   const navigate = useNavigate();
-  const { isConnected, walletAddress } = useWallet();
+  const { isConnected, walletAddress, isSessionReady } = useWallet();
   const [clothingType, setClothingType] = useState("t-shirt");
-  const [baseColor, setBaseColor] = useState("black");
-  const [fit, setFit] = useState("regular");
+  const [baseColor, setBaseColor] = useState("#000000");
+  const [fit, setFit] = useState("medium");
   const [brandingStyle, setBrandingStyle] = useState("typography");
-  const [placement, setPlacement] = useState("chest");
+  const [placement, setPlacement] = useState("front");
   const [designPrompt, setDesignPrompt] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
   const [mockupGenerated, setMockupGenerated] = useState(false);
   const [frontImage, setFrontImage] = useState<string | null>(null);
   const [backImage, setBackImage] = useState<string | null>(null);
   const [generationError, setGenerationError] = useState<string | null>(null);
+  const [mockupTrialsRemaining, setMockupTrialsRemaining] = useState<number | null>(3);
+  const [mockupAccessPaid, setMockupAccessPaid] = useState(false);
+  const [isUnlockingAccess, setIsUnlockingAccess] = useState(false);
+  const [unlockError, setUnlockError] = useState<string | null>(null);
+  const colorInputRef = useRef<HTMLInputElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const previewContainerRef = useRef<HTMLDivElement | null>(null);
 
-  const activePreviewImage =
-    placement === "chest" || placement === "sleeve" || placement === "full-print"
-      ? frontImage
-      : backImage;
+  const presetColors = [
+    { name: "black", hex: "#000000" },
+    { name: "white", hex: "#FFFFFF" },
+    { name: "navy", hex: "#001F3F" },
+    { name: "gray", hex: "#808080" },
+    { name: "cream", hex: "#FFFDD0" },
+    { name: "olive", hex: "#808000" },
+  ];
 
-  const handleGenerate = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const getDisplayColorLabel = (value: string) => {
+    const val = (value || "").toLowerCase();
+    const found = presetColors.find((c) => c.hex.toLowerCase() === val || c.name.toLowerCase() === val);
+    if (found) return found.name;
+    return value || "";
+  };
 
+  const activePreviewImage = placement === "back" ? backImage : frontImage;
+  const isTrialLimitReached = !mockupAccessPaid && mockupTrialsRemaining === 0;
+
+  // Silhouette options with USD prices (use only dollar values)
+  const silhouetteOptions: { key: string; label: string; price: number }[] = [
+    { key: "cap", label: "Cap", price: 22 },
+    { key: "t-shirt", label: "T-Shirt", price: 28 },
+    { key: "armless", label: "Armless", price: 24 },
+    { key: "sweatshirt", label: "Sweatshirt", price: 30 },
+    { key: "joggers", label: "Joggers", price: 30 },
+    { key: "leather-2-piece", label: "Leather 2 Piece", price: 60 },
+    { key: "short", label: "Short", price: 22 },
+    { key: "jeans-jacket", label: "Jeans & Jacket", price: 52 },
+    { key: "track-windbreaker", label: "Track & Windbreaker", price: 52 },
+    { key: "headwarmer", label: "Headwarmer", price: 15 },
+  ];
+
+  const placementOptionsBySilhouette: Record<string, { key: string; label: string }[]> = {
+    cap: [{ key: "front", label: "Front" }],
+    "t-shirt": [
+      { key: "front", label: "Front" },
+      { key: "back", label: "Back" },
+      { key: "sleeve", label: "Sleeve" },
+      { key: "full-print", label: "Full Print" },
+    ],
+    armless: [
+      { key: "front", label: "Front" },
+      { key: "back", label: "Back" },
+      { key: "full-print", label: "Full Print" },
+    ],
+    sweatshirt: [
+      { key: "front", label: "Front" },
+      { key: "back", label: "Back" },
+      { key: "sleeve", label: "Sleeve" },
+      { key: "full-print", label: "Full Print" },
+    ],
+    joggers: [
+      { key: "front", label: "Front" },
+      { key: "back", label: "Back" },
+      { key: "left-leg", label: "Left Leg" },
+      { key: "right-leg", label: "Right Leg" },
+      { key: "full-print", label: "Full Print" },
+    ],
+    "leather-2-piece": [
+      { key: "front", label: "Front" },
+      { key: "back", label: "Back" },
+      { key: "sleeve", label: "Sleeve" },
+      { key: "full-print", label: "Full Print" },
+    ],
+    short: [
+      { key: "front", label: "Front" },
+      { key: "back", label: "Back" },
+      { key: "leg", label: "Leg" },
+      { key: "full-print", label: "Full Print" },
+    ],
+    "jeans-jacket": [
+      { key: "front", label: "Front" },
+      { key: "back", label: "Back" },
+      { key: "sleeve", label: "Sleeve" },
+      { key: "full-print", label: "Full Print" },
+    ],
+    "track-windbreaker": [
+      { key: "front", label: "Front" },
+      { key: "back", label: "Back" },
+      { key: "sleeve", label: "Sleeve" },
+      { key: "full-print", label: "Full Print" },
+    ],
+    headwarmer: [{ key: "front", label: "Front" }],
+  };
+
+  const placementOptions = placementOptionsBySilhouette[clothingType] || placementOptionsBySilhouette["t-shirt"];
+
+  const selectedOption = silhouetteOptions.find((s) => s.key === clothingType);
+  const selectedPrice = selectedOption ? selectedOption.price : 28;
+  const minPrice = Math.min(...silhouetteOptions.map((o) => o.price));
+
+  const getPlacementPromptLabel = (value: string) => {
+    const currentPlacement = placementOptions.find((option) => option.key === value);
+    if (currentPlacement) {
+      return currentPlacement.label.toLowerCase();
+    }
+
+    switch (value) {
+      case "full-print":
+        return "full garment print";
+      case "left-leg":
+        return "left leg";
+      case "right-leg":
+        return "right leg";
+      case "leg":
+        return "leg";
+      case "front":
+        return "front panel";
+      case "back":
+        return "back panel";
+      case "sleeve":
+        return "sleeve print";
+      default:
+        return value;
+    }
+  };
+
+  const buildFallbackDesignPrompt = () =>
+    `Create a ${fit} ${clothingType} with ${brandingStyle} branding on the ${getPlacementPromptLabel(placement)}, using a ${baseColor} base color.`;
+
+  const getEffectiveDesignPrompt = () => designPrompt.trim() || buildFallbackDesignPrompt();
+
+  useEffect(() => {
+    if (!placementOptions.some((option) => option.key === placement)) {
+      setPlacement(placementOptions[0]?.key || "front");
+    }
+  }, [clothingType, placement, placementOptions]);
+
+  const ensureAuthenticatedSession = async () => {
+    const response = await apiFetch("/api/auth/session", {
+      credentials: "include",
+    });
+
+    if (!response.ok) {
+      return false;
+    }
+
+    const payload = (await response.json().catch(() => null)) as { authenticated?: boolean } | null;
+    return Boolean(payload?.authenticated);
+  };
+
+  const generateMockup = async (opts?: { silent?: boolean }) => {
     if (!isConnected) {
-      alert("Please connect your wallet to generate mockups");
+      if (!opts?.silent) alert("Please connect your wallet to generate mockups");
       return;
     }
 
-    if (!designPrompt.trim()) {
-      setGenerationError("Please enter a design description");
+    if (!isSessionReady) {
+      if (!opts?.silent) {
+        setGenerationError("Waiting for your wallet session to load. Please try again in a moment.");
+      }
+      return;
+    }
+
+    const hasSession = await ensureAuthenticatedSession();
+    if (!hasSession) {
+      setGenerationError("Authentication required. Reconnect your wallet, then try Materialize again.");
       return;
     }
 
     setIsGenerating(true);
     setGenerationError(null);
+    setUnlockError(null);
+
+    const promptText = getEffectiveDesignPrompt();
 
     try {
       const response = await apiFetch("/api/generate-mockup", {
@@ -50,13 +203,14 @@ export default function CustomMade() {
         headers: {
           "Content-Type": "application/json",
         },
+        credentials: "include",
         body: JSON.stringify({
           clothingType,
           baseColor,
           fit,
           brandingStyle,
           placement,
-          designPrompt,
+          designPrompt: promptText,
         }),
       });
 
@@ -64,6 +218,13 @@ export default function CustomMade() {
         const errorPayload = (await response
           .json()
           .catch(() => null)) as GenerateMockupResponse | null;
+        if (response.status === 402 || errorPayload?.paymentRequired) {
+          setMockupAccessPaid(false);
+          setMockupTrialsRemaining(0);
+          setMockupGenerated(false);
+          setGenerationError(errorPayload?.unlockMessage || errorPayload?.error || "Your 3 free trials are used. Pay $3 to unlock more design generations.");
+          return;
+        }
         throw new Error(
           errorPayload?.error || "Failed to generate mockups"
         );
@@ -80,6 +241,9 @@ export default function CustomMade() {
       setFrontImage(data.mockups.front);
       setBackImage(data.mockups.back);
       setMockupGenerated(true);
+      if (typeof data.remainingTrials === "number") {
+        setMockupTrialsRemaining(data.remainingTrials);
+      }
     } catch (error) {
       const errorMessage =
         error instanceof Error
@@ -92,6 +256,201 @@ export default function CustomMade() {
     }
   };
 
+  const handleUnlockDesignAccess = async () => {
+    if (!isConnected) {
+      alert("Please connect your wallet to continue");
+      return;
+    }
+
+    setIsUnlockingAccess(true);
+    setUnlockError(null);
+
+    try {
+      const unlockId = `unlock-${crypto.randomUUID().replace(/-/g, "").slice(0, 18)}`;
+      const response = await apiFetch("/api/payments/dogemeatpay/session", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify({
+          amount: 3,
+          currency: "USD",
+          productName: "Design Access Unlock",
+          idempotencyKey: unlockId,
+          redirectUrl: `${window.location.origin}/payment/return?payment=success&service=design-unlock&unlockId=${encodeURIComponent(unlockId)}`,
+          metadata: {
+            unlockId,
+            walletAddress: walletAddress ?? "",
+            service: "design-unlock",
+            productName: "Design Access Unlock",
+            unlockPriceUsd: 3,
+          },
+        }),
+      });
+
+      if (!response.ok) {
+        const payload = (await response.json().catch(() => ({}))) as { error?: string };
+        throw new Error(payload.error || "Failed to start design access payment.");
+      }
+
+      const session = (await response.json()) as { checkoutUrl?: string; sessionId?: string };
+      if (!session.checkoutUrl || !session.sessionId) {
+        throw new Error("Design access payment did not return a checkout URL.");
+      }
+
+      const storedRaw = localStorage.getItem("design_unlock_sessions");
+      const stored = storedRaw ? (JSON.parse(storedRaw) as Record<string, string>) : {};
+      stored[unlockId] = session.sessionId;
+      localStorage.setItem("design_unlock_sessions", JSON.stringify(stored));
+
+      window.location.assign(session.checkoutUrl);
+    } catch (error) {
+      setUnlockError(error instanceof Error ? error.message : "Failed to start design access payment.");
+    } finally {
+      setIsUnlockingAccess(false);
+    }
+  };
+
+  const handleGenerate = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isTrialLimitReached) {
+      void handleUnlockDesignAccess();
+      return;
+    }
+
+    void generateMockup();
+  };
+
+  // Auto-regenerate mockups when key options change after an initial generation
+  const regenTimer = useRef<number | null>(null);
+  useEffect(() => {
+    if (!mockupGenerated) return;
+    // debounce quick option changes
+    if (regenTimer.current) window.clearTimeout(regenTimer.current);
+    // @ts-ignore -- window.setTimeout returns number
+    regenTimer.current = window.setTimeout(() => {
+      void generateMockup({ silent: true });
+    }, 700) as unknown as number;
+
+    return () => {
+      if (regenTimer.current) window.clearTimeout(regenTimer.current);
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [placement, brandingStyle, clothingType, baseColor, fit]);
+
+  useEffect(() => {
+    let mounted = true;
+
+    const loadDesignAccessStatus = async () => {
+      if (!isConnected) {
+        if (mounted) {
+          setMockupTrialsRemaining(3);
+          setMockupAccessPaid(false);
+        }
+        return;
+      }
+
+      try {
+        const response = await apiFetch("/api/design-access/status", {
+          credentials: "include",
+        });
+
+        if (!response.ok) {
+          return;
+        }
+
+        const payload = (await response.json()) as {
+          paid?: boolean;
+          remainingTrials?: number | null;
+          unlockPriceUsd?: number;
+          whatsappUrl?: string | null;
+        };
+
+        if (!mounted) {
+          return;
+        }
+
+        setMockupAccessPaid(Boolean(payload.paid));
+        setMockupTrialsRemaining(typeof payload.remainingTrials === "number" ? payload.remainingTrials : null);
+      } catch {
+        if (mounted) {
+          setMockupTrialsRemaining((prev) => prev ?? 3);
+        }
+      }
+    };
+
+    void loadDesignAccessStatus();
+
+    return () => {
+      mounted = false;
+    };
+  }, [isConnected, walletAddress]);
+
+  // Draw the generated image onto canvas to make saving via right-click harder.
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const container = previewContainerRef.current;
+    if (!canvas || !activePreviewImage || !mockupGenerated) return;
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let cancelled = false;
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.src = activePreviewImage;
+    img.onload = () => {
+      if (cancelled) return;
+      const rect = container?.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = rect ? Math.max(1, Math.floor(rect.width)) : img.width;
+      const h = rect ? Math.max(1, Math.floor(rect.height)) : img.height;
+
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      canvas.style.width = `${w}px`;
+      canvas.style.height = `${h}px`;
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      // draw image covering the canvas similar to object-cover
+      const imgRatio = img.width / img.height;
+      const canvasRatio = w / h;
+      let drawW = w;
+      let drawH = h;
+      let dx = 0;
+      let dy = 0;
+
+      if (imgRatio > canvasRatio) {
+        // image wider -> crop sides
+        drawH = h;
+        drawW = img.width * (h / img.height);
+        dx = -(drawW - w) / 2;
+      } else {
+        // image taller -> crop top/bottom
+        drawW = w;
+        drawH = img.height * (w / img.width);
+        dy = -(drawH - h) / 2;
+      }
+
+      try {
+        ctx.drawImage(img, dx, dy, drawW, drawH);
+      } catch (err) {
+        // if CORS prevents drawing, fall back to showing the image element by setting its src on an img tag
+        console.warn("Could not draw mockup to canvas (CORS?):", err);
+      }
+    };
+
+    img.onerror = (err) => {
+      console.error("Failed to load preview image", err);
+    };
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activePreviewImage, mockupGenerated]);
+
   const handleCheckout = () => {
     if (!isConnected) {
       alert("Please connect your wallet to proceed to checkout");
@@ -102,7 +461,7 @@ export default function CustomMade() {
     const queryParams = new URLSearchParams({
       item: `Custom ${clothingType}`,
       collection: "Custom Made",
-      price: "49.99",
+      price: String(selectedPrice),
       icon: "👕",
       clothingType,
       baseColor,
@@ -154,8 +513,8 @@ export default function CustomMade() {
                     <span className="block text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.28em] sm:tracking-[0.3em] text-gray-500 mb-1 sm:mb-2 group-hover:text-green-600 transition-colors">
                       Starting At
                     </span>
-                    <span className="block font-serif text-3xl sm:text-5xl italic text-black tracking-tighter leading-none">
-                      To be announced
+                    <span className="block font-serif text-3xl sm:text-5xl italic text-black tracking-tighter leading-none animate-pulse-slow">
+                      ${minPrice}
                     </span>
                   </div>
                   <div className="hidden sm:block w-[1px] h-16 bg-gray-300 rotate-12" />
@@ -196,6 +555,41 @@ export default function CustomMade() {
                 </motion.div>
               )}
 
+              {isTrialLimitReached && (
+                <motion.div
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="p-6 border border-gray-200 rounded-sm bg-gray-50 space-y-4"
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <h3 className="font-serif text-2xl italic text-black">Trial limit reached</h3>
+                      <p className="text-sm text-gray-600 mt-2 max-w-xl">
+                        You have reached your limit of 3 free mockup generations. For <strong>$3</strong>, our team can work with you directly to help create and refine your design.
+                      </p>
+                    </div>
+                    <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-gray-400 whitespace-nowrap">
+                      ${3}.00 Unlock
+                    </span>
+                  </div>
+
+                  {unlockError && (
+                    <p className="text-sm text-green-700 font-serif italic">{unlockError}</p>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={handleUnlockDesignAccess}
+                    disabled={isUnlockingAccess}
+                    className="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 bg-black text-white text-[10px] font-bold uppercase tracking-[0.35em] hover:bg-green-600 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                  >
+                    {isUnlockingAccess ? "Opening checkout..." : "Pay $3 to unlock"}
+                  </button>
+                </motion.div>
+              )}
+
+              {/* Trial-limit messaging appears below the generate button now */}
+
               <form onSubmit={handleGenerate} className="space-y-20">
                 {/* Silhouette Selection */}
                 <div className="space-y-8">
@@ -205,18 +599,29 @@ export default function CustomMade() {
                     <div className="flex-1 h-[1px] bg-gray-300" />
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                    {["t-shirt", "hoodie", "sweatshirt", "jersey", "windbreaker", "cargo"].map((type) => (
+                    {silhouetteOptions.map((opt) => (
                       <button
-                        key={type}
+                        key={opt.key}
                         type="button"
-                        onClick={() => setClothingType(type)}
-                        className={`py-5 px-6 border text-[10px] font-bold uppercase tracking-[0.2em] transition-all duration-500 rounded-sm ${
-                          clothingType === type
-                            ? "bg-black text-white border-black"
+                        onClick={() => setClothingType(opt.key)}
+                        className={`py-4 px-5 border text-left transition-all duration-300 rounded-sm flex flex-col justify-between h-24 w-full group/btn ${
+                          clothingType === opt.key
+                            ? "bg-black text-white border-black shadow-md"
                             : "bg-transparent text-gray-500 border-gray-300 hover:border-black hover:text-black"
                         }`}
                       >
-                        {type}
+                        <span className="text-xs font-bold uppercase tracking-[0.15em] leading-tight block pr-2">
+                          {opt.label}
+                        </span>
+                        <div className="flex items-center gap-1.5 mt-2">
+                          <span className={`text-[11px] font-mono tracking-widest font-bold transition-colors ${
+                            clothingType === opt.key
+                              ? "text-green-400"
+                              : "text-gray-400 group-hover/btn:text-[hsl(var(--primary))]"
+                          }`}>
+                            ${opt.price}.00
+                          </span>
+                        </div>
                       </button>
                     ))}
                   </div>
@@ -239,17 +644,59 @@ export default function CustomMade() {
                         { name: "olive", hex: "#808000" },
                       ].map((color) => (
                         <button
-                          key={color.name}
+                          key={color.hex}
                           type="button"
-                          onClick={() => setBaseColor(color.name)}
+                          onClick={() => setBaseColor(color.hex)}
                           title={color.name}
                           className={`w-10 h-10 rounded-full border-2 p-0.5 transition-all duration-500 ${
-                            baseColor === color.name ? "border-black scale-110 shadow-lg" : "border-gray-200 hover:border-gray-400"
+                            baseColor === color.hex ? "border-black scale-110 shadow-lg" : "border-gray-200 hover:border-gray-400"
                           }`}
                         >
                           <div className="w-full h-full rounded-full" style={{ backgroundColor: color.hex }} />
                         </button>
                       ))}
+                    </div>
+                    <div className="flex items-start gap-4 mt-4">
+                      <div className="relative flex flex-col items-center">
+                        <input
+                          ref={colorInputRef}
+                          type="color"
+                          value={/^#([0-9A-F]{3}|[0-9A-F]{6})$/i.test(baseColor) ? baseColor : "#000000"}
+                          onChange={(e) => setBaseColor(e.target.value)}
+                          className="absolute inset-0 w-full h-full opacity-0 rounded-full cursor-pointer"
+                          aria-label="Open color picker"
+                        />
+                        <button
+                          type="button"
+                          className="w-10 h-10 p-0 rounded-full flex items-center justify-center bg-[hsl(var(--primary))] text-white hover:opacity-95 shadow-sm border border-[hsl(var(--primary))]/20 pointer-events-none"
+                          aria-hidden
+                        >
+                          <Palette className="w-5 h-5" />
+                        </button>
+                        <span className="text-xs text-gray-500 mt-2">Pick color</span>
+                      </div>
+                      <div className="flex-1">
+                        <div className="flex items-center gap-3">
+                          <input
+                            type="text"
+                            value={getDisplayColorLabel(baseColor)}
+                            onChange={(e) => setBaseColor(e.target.value)}
+                            placeholder="Custom color (e.g., #1a1a1a or charcoal)"
+                            className="flex-1 px-3 py-2 bg-transparent border-b border-gray-300 font-slab text-base placeholder:text-gray-400 focus:border-black focus:outline-none transition-colors"
+                          />
+                          <div className="flex items-center">
+                            <span
+                              className="w-8 h-8 rounded-sm border"
+                              style={{ backgroundColor: /^#([0-9A-F]{3}|[0-9A-F]{6})$/i.test(baseColor) ? baseColor : "transparent" }}
+                              aria-hidden
+                            />
+                          </div>
+                          
+                        </div>
+                        <p className="text-xs text-gray-500 mt-2">
+                          Tip: enter a hex code like <span className="font-mono">#1a1a1a</span>, an <span className="font-mono">rgb()</span> value, or a color name (e.g. "charcoal"). You can also use the color picker to choose any color.
+                        </p>
+                      </div>
                     </div>
                   </div>
 
@@ -258,19 +705,19 @@ export default function CustomMade() {
                       <span className="shrink-0 whitespace-nowrap text-[10px] font-bold text-gray-500 tracking-[0.3em]">03</span>
                       <h2 className="min-w-0 font-serif text-xl sm:text-2xl text-black italic">Choose Fit</h2>
                     </div>
-                    <div className="flex gap-4">
-                      {["oversized", "regular", "athletic"].map((f) => (
+                    <div className="flex gap-4 flex-wrap">
+                      {["small", "medium", "large", "xl", "xxl", "oversized"].map((f) => (
                         <button
                           key={f}
                           type="button"
                           onClick={() => setFit(f)}
-                          className={`flex-1 py-4 border text-[10px] font-bold uppercase tracking-[0.2em] transition-all duration-500 rounded-sm ${
+                          className={`flex-1 min-w-[90px] py-4 border text-[10px] font-bold uppercase tracking-[0.2em] transition-all duration-500 rounded-sm ${
                             fit === f
                               ? "bg-black text-white border-black"
                               : "bg-transparent text-gray-500 border-gray-300 hover:border-black hover:text-black"
                           }`}
                         >
-                          {f}
+                          {f.toUpperCase()}
                         </button>
                       ))}
                     </div>
@@ -285,7 +732,7 @@ export default function CustomMade() {
                       <h2 className="min-w-0 font-serif text-xl sm:text-2xl text-black italic">Branding Style</h2>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
-                      {["typography", "graphic", "abstract", "minimal"].map((style) => (
+                      {["typography", "graphic"].map((style) => (
                         <button
                           key={style}
                           type="button"
@@ -308,18 +755,18 @@ export default function CustomMade() {
                       <h2 className="min-w-0 font-serif text-xl sm:text-2xl text-black italic">Graphic Placement</h2>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
-                      {["chest", "back", "sleeve", "full-print"].map((p) => (
+                      {placementOptions.map((option) => (
                         <button
-                          key={p}
+                          key={option.key}
                           type="button"
-                          onClick={() => setPlacement(p)}
+                          onClick={() => setPlacement(option.key)}
                           className={`py-4 border text-[10px] font-bold uppercase tracking-[0.2em] transition-all duration-500 rounded-sm ${
-                            placement === p
+                            placement === option.key
                               ? "bg-black text-white border-black"
                               : "bg-transparent text-gray-500 border-gray-300 hover:border-black hover:text-black"
                           }`}
                         >
-                          {p.replace("-", " ")}
+                          {option.label}
                         </button>
                       ))}
                     </div>
@@ -347,12 +794,36 @@ export default function CustomMade() {
                 </div>
 
                 <button
-                  type="button"
-                  disabled={true}
-                  className="w-full py-6 font-bold text-[11px] uppercase tracking-[0.5em] bg-gray-50 border border-gray-200 text-gray-400 cursor-not-allowed relative overflow-hidden flex items-center justify-center gap-4"
+                  type="submit"
+                  disabled={isGenerating || isTrialLimitReached}
+                  className="w-full py-6 font-bold text-[11px] uppercase tracking-[0.5em] bg-black border border-black text-white hover:bg-[hsl(var(--primary))] hover:border-[hsl(var(--primary))] transition-all duration-500 relative overflow-hidden flex items-center justify-center gap-4 disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  Materialize Design (Coming Soon)
+                  {isTrialLimitReached ? "Unlock $3 to Continue" : isGenerating ? "Materializing..." : "Materialize Design"}
                 </button>
+                {!mockupAccessPaid && mockupTrialsRemaining !== null && (
+                  <p className="text-[10px] font-bold uppercase tracking-[0.35em] text-gray-400 text-center">
+                    {mockupTrialsRemaining > 0 ? `${mockupTrialsRemaining} trial${mockupTrialsRemaining === 1 ? "" : "s"} left` : "Trial limit reached"}
+                  </p>
+                )}
+
+                {isTrialLimitReached && (
+                  <div className="mt-4 text-center text-sm text-gray-700 space-y-3">
+                    <p>
+                      You have reached your limit of 3 free mockup generations. For <strong>$3</strong>, our team can work with you directly to help create and refine your design.
+                    </p>
+                    {unlockError && <p className="text-sm text-emerald-700">{unlockError}</p>}
+                    <div className="flex items-center justify-center gap-3">
+                      <button
+                        type="button"
+                        onClick={handleUnlockDesignAccess}
+                        disabled={isUnlockingAccess}
+                        className="inline-flex items-center justify-center px-4 py-2 bg-black text-white text-xs font-bold uppercase tracking-[0.35em] hover:bg-green-600 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                      >
+                        {isUnlockingAccess ? "Opening checkout..." : "Pay $3 to unlock"}
+                      </button>
+                    </div>
+                  </div>
+                )}
               </form>
             </div>
 
@@ -366,7 +837,7 @@ export default function CustomMade() {
 
                 <div className="relative aspect-[3/4] bg-gray-50 border border-gray-300 p-1 group overflow-hidden rounded-sm">
                   <div className="w-full h-full bg-white flex items-center justify-center relative overflow-hidden">
-                    {!mockupGenerated ? (
+                      {!mockupGenerated ? (
                       <div className="text-center px-12 relative z-10">
                         <div className="w-12 h-[1px] bg-gray-300 mx-auto mb-10" />
                         <p className="font-serif text-2xl italic text-gray-500 mb-4 leading-relaxed">
@@ -375,14 +846,35 @@ export default function CustomMade() {
                         <Zap className="w-8 h-8 text-gray-400 mx-auto opacity-70" />
                       </div>
                     ) : (
-                      <motion.img
-                        initial={{ opacity: 0, scale: 1.1 }}
+                      <motion.div
+                        initial={{ opacity: 0, scale: 1.03 }}
                         animate={{ opacity: 1, scale: 1 }}
-                        transition={{ duration: 1.5 }}
-                        src={activePreviewImage || ""}
-                        alt="Design mockup"
-                        className="w-full h-full object-cover"
-                      />
+                        transition={{ duration: 1.2 }}
+                        className="w-full h-full flex items-center justify-center"
+                      >
+                        <div
+                          ref={previewContainerRef}
+                          className="w-full h-full relative"
+                          style={{ touchAction: "none" }}
+                        >
+                          {activePreviewImage && (
+                            <img
+                              src={activePreviewImage}
+                              alt="Generated mockup preview"
+                              className="absolute inset-0 w-full h-full object-cover"
+                              draggable={false}
+                              onContextMenu={(e) => e.preventDefault()}
+                            />
+                          )}
+                          <canvas
+                            ref={canvasRef}
+                            className="absolute inset-0 w-full h-full object-cover"
+                            onContextMenu={(e) => e.preventDefault()}
+                            onDragStart={(e) => e.preventDefault()}
+                            aria-hidden
+                          />
+                        </div>
+                      </motion.div>
                     )}
                     
                     {/* Decorative Elements */}
@@ -404,7 +896,7 @@ export default function CustomMade() {
                         <h3 className="font-serif text-3xl text-black italic capitalize">Custom {clothingType}</h3>
                       </div>
                       <div className="text-right">
-                        <span className="font-serif text-4xl text-black tracking-tighter">To be announced</span>
+                        <span className="font-serif text-4xl text-black tracking-tighter">${selectedPrice}.00</span>
                         <span className="block text-[10px] font-bold uppercase tracking-widest text-gray-500">Release Price</span>
                       </div>
                     </div>

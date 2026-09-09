@@ -24,6 +24,10 @@ import {
   handleCreateDogemeatSession,
   handleDogemeatWebhook,
 } from "./routes/dogemeatpay";
+import {
+  handleConfirmDesignAccessPayment,
+  handleGetDesignAccessStatus,
+} from "./routes/design-access";
 import { handleAdminFileUpload } from "./routes/uploads";
 import {
   handleGetRedspeedCities,
@@ -91,6 +95,8 @@ export function createServer() {
 
   app.post("/api/payments/dogemeatpay/session", requireAuthenticatedSession, handleCreateDogemeatSession);
   app.post("/api/webhooks/dogemeatpay", handleDogemeatWebhook);
+  app.get("/api/design-access/status", requireAuthenticatedSession, handleGetDesignAccessStatus);
+  app.post("/api/design-access/confirm-paid", requireAuthenticatedSession, handleConfirmDesignAccessPayment);
 
   app.get("/api/delivery/redspeed/cities", requireAuthenticatedSession, handleGetRedspeedCities);
   app.post("/api/delivery/redspeed/fee", requireAuthenticatedSession, handleGetRedspeedDeliveryFee);
@@ -98,7 +104,7 @@ export function createServer() {
   app.get("/api/delivery/redspeed/pickup-types", requireAuthenticatedSession, handleGetRedspeedPickupTypes);
   app.get("/api/delivery/redspeed/track", requireAuthenticatedSession, handleTrackRedspeedShipment);
 
-  app.post("/api/generate-mockup", handleGenerateMockup);
+  app.post("/api/generate-mockup", requireAuthenticatedSession, handleGenerateMockup);
   app.post("/api/support-ticket", handleCreateSupportTicket);
 
   // Global error handler for oversized payloads and friendly messages

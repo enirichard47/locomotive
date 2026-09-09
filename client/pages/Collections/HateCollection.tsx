@@ -100,7 +100,7 @@ export default function HateCollection() {
         )}
 
         {/* Editorial Body Section */}
-        <section className="py-32 bg-gray-50/50 overflow-hidden">
+        <section className="py-32 bg-gray-50/50 dark:bg-[#121212] overflow-hidden">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid lg:grid-cols-2 gap-12 lg:gap-24 items-center">
               <motion.div
@@ -109,23 +109,23 @@ export default function HateCollection() {
                 viewport={{ once: true }}
                 transition={{ duration: 1 }}
               >
-                <h2 className="font-serif text-3xl sm:text-6xl text-black mb-8 leading-tight">
+                <h2 className="font-serif text-3xl sm:text-6xl text-black dark:text-white mb-8 leading-tight">
                   About the <br />
                   <span className="italic font-light text-[hsl(var(--primary))]">Hate Collection</span>
                 </h2>
-                <p className="text-2xl text-black font-serif leading-relaxed mb-6 italic">
+                <p className="text-2xl text-black dark:text-white font-serif leading-relaxed mb-6 italic">
                   Embody Your Brand. Live Your Purpose.
                 </p>
-                <p className="text-base text-gray-700 leading-relaxed mb-5">
+                <p className="text-base text-gray-700 dark:text-zinc-300 leading-relaxed mb-5">
                   The Hate Collection is not just our first drop - it is a statement. Born from the realization that real growth attracts real resistance, this collection is for creators, founders, builders, and visionaries who understand that criticism is the tax you pay for having a voice.
                 </p>
-                <p className="text-base text-gray-700 leading-relaxed mb-5">
+                <p className="text-base text-gray-700 dark:text-zinc-300 leading-relaxed mb-5">
                   Every piece in this limited collection is intentionally designed to turn friction into fuel. The bold graphics, premium materials, and unapologetic messaging serve as daily armor - reminding the wearer that their purpose is louder than the noise around them.
                 </p>
-                <p className="text-base text-gray-700 leading-relaxed mb-5">
+                <p className="text-base text-gray-700 dark:text-zinc-300 leading-relaxed mb-5">
                   This is not merch made to blend in. This is clothing engineered for those who refuse to shrink.
                 </p>
-                <p className="text-base text-gray-700 leading-relaxed mb-8">
+                <p className="text-base text-gray-700 dark:text-zinc-300 leading-relaxed mb-8">
                   The Hate Collection celebrates the courage it takes to stand out, speak up, and stay authentic when the world would rather you stay quiet. Whether you are getting hated on for your ideas, ambition, style, or simply for existing as your full self - keep going.
                 </p>
                 
@@ -138,12 +138,12 @@ export default function HateCollection() {
                   ].map((item, idx) => (
                     <div key={idx} className="flex items-center gap-6 group">
                       <div className="w-1.5 h-1.5 bg-[hsl(var(--primary))] rounded-full group-hover:scale-150 transition-transform" />
-                      <span className="text-sm font-bold uppercase tracking-[0.1em] text-black/70 group-hover:text-black transition-colors">{item}</span>
+                      <span className="text-sm font-bold uppercase tracking-[0.1em] text-black/70 dark:text-white/75 group-hover:text-black dark:group-hover:text-white transition-colors">{item}</span>
                     </div>
                   ))}
                 </div>
 
-                <p className="mt-10 text-base text-gray-700 leading-relaxed">
+                <p className="mt-10 text-base text-gray-700 dark:text-zinc-300 leading-relaxed">
                   This is the beginning of something bigger. The Hate Collection marks the first chapter of Locomotive's mission: creating wearable identity for those building legacy in real time. Wear it loud. Wear it proud. Wear it like you mean it. They can hate. You will still create.
                 </p>
               </motion.div>

@@ -19,7 +19,7 @@
   :root {
     /* Light mode palette restricted to: green (primary), white (background), black (foreground) */
     color-scheme: light;
-    --background: 34 100% 92%;           /* #ffedd5 (light peach) */
+    --background: 34 55% 92%;           /* muted cream (reduced saturation) */
     --foreground: 0 0% 0%;              /* black */
     --card: 0 0% 100%;                  /* white */
     --card-foreground: 0 0% 0%;         /* black */

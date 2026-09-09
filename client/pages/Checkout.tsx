@@ -781,15 +781,12 @@ export default function Checkout() {
           {/* Checkout Form */}
           <div className="lg:col-span-7">
             {!isConnected ? (
-              <div className="bg-gray-50/50 border border-gray-100 rounded-sm p-16 text-center">
-                <div
-                  className="inline-flex items-center justify-center w-16 h-16 rounded-full text-black mb-8 shadow-sm"
-                  style={{ backgroundColor: previewSurfaceColor }}
-                >
+              <div className="bg-gray-50/50 dark:bg-[#151515] border border-gray-100 dark:border-zinc-800 rounded-sm p-16 text-center">
+                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full text-black dark:text-[hsl(var(--primary))] mb-8 shadow-sm bg-[#f4f4f5] dark:bg-[#1e231e]">
                   <Wallet className="w-5 h-5 font-light" />
                 </div>
-                <h3 className="font-serif text-3xl italic text-black mb-4">Connect Your Wallet</h3>
-                <p className="text-gray-400 font-serif italic mb-12 max-w-sm mx-auto leading-relaxed">
+                <h3 className="font-serif text-3xl italic text-black dark:text-white mb-4">Connect Your Wallet</h3>
+                <p className="text-gray-400 dark:text-zinc-400 font-serif italic mb-12 max-w-sm mx-auto leading-relaxed">
                   "Please connect your wallet to proceed with your order and delivery options."
                 </p>
                 <div className="flex justify-center">

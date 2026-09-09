@@ -121,6 +121,9 @@ create table if not exists public.users_profile (
   id uuid primary key default gen_random_uuid(),
   email text unique,
   wallet_address text unique not null,
+  mockup_trials_used integer not null default 0,
+  mockup_access_paid boolean not null default false,
+  mockup_access_paid_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );

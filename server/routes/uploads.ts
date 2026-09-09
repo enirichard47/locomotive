@@ -29,9 +29,23 @@ export const handleAdminFileUpload: RequestHandler = (req, res, next) => {
     const path = `public/${filename}`;
 
     try {
-      const { error: uploadError } = await supabaseServer.storage
+      let { error: uploadError } = await supabaseServer.storage
         .from(bucket)
         .upload(path, file.buffer, { contentType: file.mimetype, upsert: false });
+
+      if (uploadError && /bucket not found/i.test(uploadError.message)) {
+        const { error: createBucketError } = await supabaseServer.storage.createBucket(bucket, {
+          public: true,
+          fileSizeLimit: "50MB",
+          allowedMimeTypes: ["image/*"],
+        });
+
+        if (!createBucketError || /already exists/i.test(createBucketError.message)) {
+          ({ error: uploadError } = await supabaseServer.storage
+            .from(bucket)
+            .upload(path, file.buffer, { contentType: file.mimetype, upsert: false }));
+        }
+      }
 
       if (uploadError) {
         return res.status(500).json({ error: `Failed to store file in Supabase: ${uploadError.message}` });
