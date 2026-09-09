@@ -26,6 +26,12 @@ const REDSPEED_DEFAULT_WEIGHT = Number(process.env.REDSPEED_DEFAULT_WEIGHT || "1
 const REDSPEED_FX_NGN_PER_USD = Number(process.env.REDSPEED_FX_NGN_PER_USD || "1600");
 const REDSPEED_FX_BUFFER_PERCENT = Number(process.env.REDSPEED_FX_BUFFER_PERCENT || "2");
 
+// Testing escape hatch: when set, createRedspeedShipmentForOrder skips the
+// real pickup request entirely (no RedSpeed API call, no order fields
+// touched) so payment/checkout can be exercised end-to-end without
+// creating a real courier pickup. Never set this in real production.
+const REDSPEED_DISABLE_PICKUP = /^(1|true|yes)$/i.test((process.env.REDSPEED_DISABLE_PICKUP || "").trim());
+
 type RedspeedCity = {
   id?: number;
   abbr?: string;
@@ -608,6 +614,15 @@ const syncRedspeedShipmentByWaybill = async (waybillNumber: string) => {
 };
 
 export const createRedspeedShipmentForOrder = async (orderId: string, metadata?: ShipmentMetadata) => {
+  if (REDSPEED_DISABLE_PICKUP) {
+    console.warn("RedSpeed pickup request skipped (REDSPEED_DISABLE_PICKUP is set)", { orderId });
+    return {
+      waybillNumber: null,
+      alreadyExists: false,
+      pickupStatus: "skipped" as const,
+    };
+  }
+
   const { data: order, error } = await supabaseServer
     .from("orders")
     .select("id, item_name, collection_name, quantity, unit_price, total, status, delivery_full_name, delivery_email, delivery_phone, delivery_address, delivery_city, delivery_state, delivery_postal_code, redspeed_waybill_number")

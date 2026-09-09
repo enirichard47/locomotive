@@ -7,15 +7,26 @@ export const NOTIFICATIONS_LAST_SEEN_KEY_PREFIX = "locomotive_user_notifications
 export const MAX_NOTIFICATIONS = 30;
 export const NOTIFICATIONS_CHANGED_EVENT = "locomotive-notifications-changed";
 
-export type UserNotification = {
+export type OrderNotification = {
   id: string;
+  kind: "order" | "delivery";
   orderId: string;
   itemName: string;
   status: OrderStatus;
-  kind: "order" | "delivery";
   createdAt: string;
   isRead?: boolean;
 };
+
+export type SupportNotification = {
+  id: string;
+  kind: "support";
+  conversationId: string;
+  preview: string;
+  createdAt: string;
+  isRead?: boolean;
+};
+
+export type UserNotification = OrderNotification | SupportNotification;
 
 const notificationsKey = (walletAddress: string) =>
   `${NOTIFICATIONS_KEY_PREFIX}${walletAddress.toLowerCase()}`;

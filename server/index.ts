@@ -44,6 +44,20 @@ import {
   requireAdminSession,
   requireAuthenticatedSession,
 } from "./routes/auth";
+import {
+  handleAdminCreateSupportMessage,
+  handleAdminListSupportConversations,
+  handleAdminUpdateSupportConversationStatus,
+  handleAdminUploadSupportAttachment,
+  handleCreateSupportConversation,
+  handleCreateSupportMessage,
+  handleListSupportConversations,
+  handleListSupportMessages,
+  handleGetSupportAttachmentUrl,
+  handleMarkSupportMessageRead,
+  handleUpdateSupportConversationStatus,
+  handleUploadSupportAttachment,
+} from "./routes/support";
 
 export function createServer() {
   const app = express();
@@ -106,6 +120,44 @@ export function createServer() {
 
   app.post("/api/generate-mockup", requireAuthenticatedSession, handleGenerateMockup);
   app.post("/api/support-ticket", handleCreateSupportTicket);
+
+  app.get("/api/support/conversations", requireAuthenticatedSession, handleListSupportConversations);
+  app.post("/api/support/conversations", requireAuthenticatedSession, handleCreateSupportConversation);
+  app.get("/api/support/conversations/:id/messages", requireAuthenticatedSession, handleListSupportMessages);
+  app.post("/api/support/conversations/:id/messages", requireAuthenticatedSession, handleCreateSupportMessage);
+  app.post(
+    "/api/support/conversations/:id/attachment",
+    requireAuthenticatedSession,
+    handleUploadSupportAttachment,
+  );
+  app.patch(
+    "/api/support/conversations/:id/status",
+    requireAuthenticatedSession,
+    handleUpdateSupportConversationStatus,
+  );
+  app.patch("/api/support/messages/:id/read", requireAuthenticatedSession, handleMarkSupportMessageRead);
+  app.get(
+    "/api/support/messages/:id/attachment-url",
+    requireAuthenticatedSession,
+    handleGetSupportAttachmentUrl,
+  );
+
+  app.get("/api/admin/support/conversations", requireAdminSession, handleAdminListSupportConversations);
+  app.patch(
+    "/api/admin/support/conversations/:id/status",
+    requireAdminSession,
+    handleAdminUpdateSupportConversationStatus,
+  );
+  app.post(
+    "/api/admin/support/conversations/:id/messages",
+    requireAdminSession,
+    handleAdminCreateSupportMessage,
+  );
+  app.post(
+    "/api/admin/support/conversations/:id/attachment",
+    requireAdminSession,
+    handleAdminUploadSupportAttachment,
+  );
 
   // Global error handler for oversized payloads and friendly messages
   // This should run after all routes so body-parser errors are caught here.

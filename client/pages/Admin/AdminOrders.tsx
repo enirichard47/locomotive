@@ -25,7 +25,7 @@ const statusColors: Record<OrderStatus, string> = {
   processing: "bg-blue-50 text-blue-700 border-blue-200",
   paid: "bg-emerald-50 text-emerald-800 border-emerald-250",
   shipped: "bg-purple-50 text-purple-700 border-purple-200",
-  delivered: "bg-gray-900 text-white border-black",
+  delivered: "bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] border-[hsl(var(--primary))]",
   cancelled: "bg-green-50 text-green-700 border-green-200",
 };
 
@@ -323,8 +323,8 @@ export default function AdminOrders() {
       <div className="min-h-screen bg-[hsl(var(--background))] flex flex-col">
         <AdminHeader />
         <main className="flex-1 flex items-center justify-center max-w-xl mx-auto w-full px-4 py-28 text-center">
-          <div className="border border-[hsl(var(--border))] bg-white p-12 text-center shadow-sm w-full">
-            <p className="text-gray-500 font-serif italic text-sm mb-6">Connect wallet to continue.</p>
+          <div className="border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-12 text-center shadow-sm w-full">
+            <p className="text-[hsl(var(--muted-foreground))] font-serif italic text-sm mb-6">Connect wallet to continue.</p>
             <ConnectWallet />
           </div>
         </main>
@@ -350,31 +350,31 @@ export default function AdminOrders() {
   const paymentLinkRevenue = ordersByTimePeriod.filter(o => o.paymentMethod === "payment-link").reduce((sum, o) => sum + o.total, 0);
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[hsl(var(--foreground))]">
+    <div className="min-h-screen flex flex-col bg-[hsl(var(--background))] text-[hsl(var(--foreground))]">
       <AdminHeader />
 
       <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-16 space-y-12">
         {/* Editorial Subheader */}
-        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between pb-10 border-b border-gray-100 gap-6">
+        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between pb-10 border-b border-[hsl(var(--border))] gap-6">
           <div className="space-y-4">
             <div className="flex items-center gap-3">
               <Link
                 to="/admin"
-                className="group flex items-center justify-center w-10 h-10 border border-gray-100 hover:border-black transition-colors"
+                className="group flex items-center justify-center w-10 h-10 border border-[hsl(var(--border))] hover:border-[hsl(var(--primary))] transition-colors"
                 title="Back to System overview"
               >
-                <ArrowLeft className="w-4 h-4 text-gray-400 group-hover:text-black transition-colors" />
+                <ArrowLeft className="w-4 h-4 text-[hsl(var(--muted-foreground))] group-hover:text-[hsl(var(--foreground))] transition-colors" />
               </Link>
-              <div className="w-[1px] h-4 bg-gray-200" />
+              <div className="w-[1px] h-4 bg-[hsl(var(--border))]" />
               <div className="flex items-center gap-2">
                 <span className="text-[9px] font-bold uppercase tracking-[0.4em] text-[hsl(var(--primary))]">Fulfillment log</span>
               </div>
             </div>
 
-            <h1 className="font-serif text-5xl font-bold uppercase tracking-tighter text-black">
+            <h1 className="font-serif text-5xl font-bold uppercase tracking-tighter text-[hsl(var(--foreground))]">
               Store <span className="italic font-light">Orders</span>
             </h1>
-            <p className="text-gray-500 font-serif italic text-base max-w-xl leading-relaxed">
+            <p className="text-[hsl(var(--muted-foreground))] font-serif italic text-base max-w-xl leading-relaxed">
               Track customer purchases, review shipping metadata, trigger waybill pickup integrations, and perform custom audits.
             </p>
           </div>
@@ -390,7 +390,7 @@ export default function AdminOrders() {
             <button
               onClick={handleExportCsv}
               disabled={ordersByTimePeriod.length === 0}
-              className="px-6 py-3 bg-black text-white text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-[hsl(var(--primary))] transition-all duration-300 disabled:opacity-50"
+              className="px-6 py-3 bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-[hsl(var(--primary))] transition-all duration-300 disabled:opacity-50"
             >
               Export CSV Ledger
             </button>
@@ -398,7 +398,7 @@ export default function AdminOrders() {
         </div>
 
         {isLoadingOrders && (
-          <div className="border border-gray-100 p-8 text-center text-xs uppercase tracking-widest font-bold text-gray-400">
+          <div className="border border-[hsl(var(--border))] p-8 text-center text-xs uppercase tracking-widest font-bold text-[hsl(var(--muted-foreground))]">
             Fetching order records...
           </div>
         )}
@@ -406,24 +406,24 @@ export default function AdminOrders() {
         {/* Date Filter & Stats Grid */}
         <section className="grid lg:grid-cols-12 gap-8 items-start">
           {/* Custom Range Filter */}
-          <div className="lg:col-span-4 border border-gray-100 p-6 space-y-4">
-            <div className="flex items-center gap-2 text-black border-b border-gray-50 pb-2">
-              <CalendarIcon className="w-3.5 h-3.5 text-gray-400" />
+          <div className="lg:col-span-4 border border-[hsl(var(--border))] p-6 space-y-4">
+            <div className="flex items-center gap-2 text-[hsl(var(--foreground))] border-b border-[hsl(var(--border))] pb-2">
+              <CalendarIcon className="w-3.5 h-3.5 text-[hsl(var(--muted-foreground))]" />
               <span className="text-[10px] font-bold uppercase tracking-widest">Date Filters</span>
             </div>
             
             <div className="space-y-4">
               <div>
-                <label className="block text-[8px] font-bold uppercase tracking-widest text-gray-400 mb-1.5">From Date</label>
+                <label className="block text-[8px] font-bold uppercase tracking-widest text-[hsl(var(--muted-foreground))] mb-1.5">From Date</label>
                 <Popover open={isStartCalendarOpen} onOpenChange={setIsStartCalendarOpen}>
                   <PopoverTrigger asChild>
                     <Button
                       type="button"
                       variant="outline"
-                      className="w-full justify-between px-3 py-2 text-xs h-auto rounded-none border-gray-150 bg-white text-black hover:bg-gray-50"
+                      className="w-full justify-between px-3 py-2 text-xs h-auto rounded-none border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]"
                     >
                       <span>{formatDateForFilterLabel(customStartDate)}</span>
-                      <CalendarIcon className="h-3.5 w-3.5 text-gray-400" />
+                      <CalendarIcon className="h-3.5 w-3.5 text-[hsl(var(--muted-foreground))]" />
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-auto p-3 rounded-none" align="start">
@@ -435,7 +435,7 @@ export default function AdminOrders() {
                         maxLength={4}
                         value={startYearInput}
                         onChange={(e) => handleYearInputChange(e.target.value, setStartYearInput, setStartMonth)}
-                        className="w-full border border-[hsl(var(--border))] bg-white px-3 py-2 text-xs outline-none focus:border-black"
+                        className="w-full border border-[hsl(var(--border))] bg-[hsl(var(--card))] px-3 py-2 text-xs outline-none focus:border-[hsl(var(--primary))]"
                       />
                     </div>
                     <Calendar
@@ -460,16 +460,16 @@ export default function AdminOrders() {
               </div>
 
               <div>
-                <label className="block text-[8px] font-bold uppercase tracking-widest text-gray-400 mb-1.5">To Date</label>
+                <label className="block text-[8px] font-bold uppercase tracking-widest text-[hsl(var(--muted-foreground))] mb-1.5">To Date</label>
                 <Popover open={isEndCalendarOpen} onOpenChange={setIsEndCalendarOpen}>
                   <PopoverTrigger asChild>
                     <Button
                       type="button"
                       variant="outline"
-                      className="w-full justify-between px-3 py-2 text-xs h-auto rounded-none border-gray-150 bg-white text-black hover:bg-gray-50"
+                      className="w-full justify-between px-3 py-2 text-xs h-auto rounded-none border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]"
                     >
                       <span>{formatDateForFilterLabel(customEndDate)}</span>
-                      <CalendarIcon className="h-3.5 w-3.5 text-gray-400" />
+                      <CalendarIcon className="h-3.5 w-3.5 text-[hsl(var(--muted-foreground))]" />
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-auto p-3 rounded-none" align="start">
@@ -481,7 +481,7 @@ export default function AdminOrders() {
                         maxLength={4}
                         value={endYearInput}
                         onChange={(e) => handleYearInputChange(e.target.value, setEndYearInput, setEndMonth)}
-                        className="w-full border border-[hsl(var(--border))] bg-white px-3 py-2 text-xs outline-none focus:border-black"
+                        className="w-full border border-[hsl(var(--border))] bg-[hsl(var(--card))] px-3 py-2 text-xs outline-none focus:border-[hsl(var(--primary))]"
                       />
                     </div>
                     <Calendar
@@ -518,7 +518,7 @@ export default function AdminOrders() {
                     setIsStartCalendarOpen(false);
                     setIsEndCalendarOpen(false);
                   }}
-                  className="w-full py-2 border border-gray-150 text-[9px] font-bold uppercase tracking-[0.2em] hover:bg-black hover:text-white transition"
+                  className="w-full py-2 border border-[hsl(var(--border))] text-[9px] font-bold uppercase tracking-[0.2em] hover:bg-[hsl(var(--primary))] hover:text-[hsl(var(--primary-foreground))] transition"
                 >
                   Clear Range
                 </button>
@@ -527,34 +527,34 @@ export default function AdminOrders() {
           </div>
 
           {/* Stats Cards */}
-          <div className="lg:col-span-8 grid sm:grid-cols-3 border border-gray-100 divide-y sm:divide-y-0 sm:divide-x divide-gray-100 shadow-sm">
+          <div className="lg:col-span-8 grid sm:grid-cols-3 border border-[hsl(var(--border))] divide-y sm:divide-y-0 sm:divide-x divide-[hsl(var(--border))] shadow-sm">
             {/* Total Orders */}
-            <div className="p-8 hover:bg-gray-50/30 transition-colors">
+            <div className="p-8 hover:bg-[hsl(var(--muted))]/30 transition-colors">
               <div className="flex items-center justify-between mb-4">
-                <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-gray-400">Total volume</span>
-                <Package className="w-3.5 h-3.5 text-gray-300" />
+                <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-[hsl(var(--muted-foreground))]">Total volume</span>
+                <Package className="w-3.5 h-3.5 text-[hsl(var(--muted-foreground))]" />
               </div>
-              <p className="font-slab text-4xl font-bold text-black">{ordersByTimePeriod.length}</p>
-              <p className="text-[8px] text-gray-400 uppercase tracking-widest font-bold mt-1">Receipts in range</p>
+              <p className="font-slab text-4xl font-bold text-[hsl(var(--foreground))]">{ordersByTimePeriod.length}</p>
+              <p className="text-[8px] text-[hsl(var(--muted-foreground))] uppercase tracking-widest font-bold mt-1">Receipts in range</p>
             </div>
 
             {/* Total Revenue */}
-            <div className="p-8 hover:bg-gray-50/30 transition-colors">
+            <div className="p-8 hover:bg-[hsl(var(--muted))]/30 transition-colors">
               <div className="flex items-center justify-between mb-4">
-                <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-gray-400">Gross revenue</span>
-                <span className="text-xs font-bold text-gray-300">$</span>
+                <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-[hsl(var(--muted-foreground))]">Gross revenue</span>
+                <span className="text-xs font-bold text-[hsl(var(--muted-foreground))]">$</span>
               </div>
-              <p className="font-slab text-4xl font-bold text-black">${totalRevenue.toFixed(2)}</p>
-              <p className="text-[8px] text-gray-400 uppercase tracking-widest font-bold mt-1">Accumulated earnings</p>
+              <p className="font-slab text-4xl font-bold text-[hsl(var(--foreground))]">${totalRevenue.toFixed(2)}</p>
+              <p className="text-[8px] text-[hsl(var(--muted-foreground))] uppercase tracking-widest font-bold mt-1">Accumulated earnings</p>
             </div>
 
             {/* Payment Link Orders */}
-            <div className="p-8 hover:bg-gray-50/30 transition-colors">
+            <div className="p-8 hover:bg-[hsl(var(--muted))]/30 transition-colors">
               <div className="flex items-center justify-between mb-4">
-                <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-gray-400">Card checkout</span>
-                <CreditCard className="w-3.5 h-3.5 text-gray-300" />
+                <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-[hsl(var(--muted-foreground))]">Card checkout</span>
+                <CreditCard className="w-3.5 h-3.5 text-[hsl(var(--muted-foreground))]" />
               </div>
-              <p className="font-slab text-4xl font-bold text-black">{paymentLinkOrders}</p>
+              <p className="font-slab text-4xl font-bold text-[hsl(var(--foreground))]">{paymentLinkOrders}</p>
               <p className="text-[8px] text-[hsl(var(--primary))] uppercase tracking-widest font-bold mt-1">
                 ${paymentLinkRevenue.toFixed(2)} settled
               </p>
@@ -563,25 +563,25 @@ export default function AdminOrders() {
         </section>
 
         {/* Search */}
-        <div className="relative border border-gray-100 flex items-center bg-white">
+        <div className="relative border border-[hsl(var(--border))] flex items-center bg-[hsl(var(--card))]">
           <div className="pl-4">
-            <Search className="w-4 h-4 text-gray-300" />
+            <Search className="w-4 h-4 text-[hsl(var(--muted-foreground))]" />
           </div>
           <input
             type="text"
             placeholder="Search catalog orders by product title, Solana wallet signature, or customer name..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full px-4 py-4 text-xs outline-none text-black placeholder-gray-300"
+            className="w-full px-4 py-4 text-xs outline-none text-[hsl(var(--foreground))] placeholder-gray-300"
           />
         </div>
 
         {/* Orders List */}
         <section className="space-y-6">
           {filteredOrders.length === 0 ? (
-            <div className="border border-gray-100 py-16 text-center space-y-3">
-              <Package className="w-8 h-8 text-gray-300 mx-auto opacity-50" />
-              <p className="text-xs uppercase tracking-widest font-bold text-gray-400">
+            <div className="border border-[hsl(var(--border))] py-16 text-center space-y-3">
+              <Package className="w-8 h-8 text-[hsl(var(--muted-foreground))] mx-auto opacity-50" />
+              <p className="text-xs uppercase tracking-widest font-bold text-[hsl(var(--muted-foreground))]">
                 {orders.length === 0 ? "No purchases logged yet" : "No orders matching query"}
               </p>
             </div>
@@ -589,7 +589,7 @@ export default function AdminOrders() {
             filteredOrders.map((order) => (
               <div
                 key={order.id}
-                className="border border-gray-100 bg-white p-6 hover:shadow-md transition-all duration-300 space-y-4"
+                className="border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-6 hover:shadow-md transition-all duration-300 space-y-4"
               >
                 <button
                   type="button"
@@ -602,9 +602,9 @@ export default function AdminOrders() {
                   <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                     <div className="space-y-2">
                       <div className="flex items-center gap-3 flex-wrap">
-                        <h3 className="font-serif text-2xl font-bold text-black tracking-tight">{order.itemName}</h3>
+                        <h3 className="font-serif text-2xl font-bold text-[hsl(var(--foreground))] tracking-tight">{order.itemName}</h3>
                         
-                        <span className={`text-[8px] font-bold tracking-widest px-2.5 py-0.5 border ${statusColors[order.status] || "border-gray-200 text-gray-600"} uppercase`}>
+                        <span className={`text-[8px] font-bold tracking-widest px-2.5 py-0.5 border ${statusColors[order.status] || "border-[hsl(var(--border))] text-[hsl(var(--muted-foreground))]"} uppercase`}>
                           {order.status}
                         </span>
 
@@ -626,11 +626,11 @@ export default function AdminOrders() {
                                     Pickup Fail
                                   </button>
                                 </PopoverTrigger>
-                                <PopoverContent className="w-[20rem] p-4 rounded-none border-gray-200 bg-white">
+                                <PopoverContent className="w-[20rem] p-4 rounded-none border-[hsl(var(--border))] bg-[hsl(var(--card))]">
                                   <div className="text-xs space-y-2">
                                     <p className="font-bold text-green-700">{failureReason}</p>
-                                    <p className="text-[10px] text-gray-400">Waybill: {waybill || "—"}</p>
-                                    <pre className="text-[10px] bg-gray-50 border border-gray-100 rounded p-2 max-h-40 overflow-auto">
+                                    <p className="text-[10px] text-[hsl(var(--muted-foreground))]">Waybill: {waybill || "—"}</p>
+                                    <pre className="text-[10px] bg-[hsl(var(--muted))] border border-[hsl(var(--border))] rounded p-2 max-h-40 overflow-auto">
 {JSON.stringify(order.redspeed?.shipmentPayload ?? order.redspeed?.trackingStatus ?? "", null, 2)}
                                     </pre>
                                   </div>
@@ -651,11 +651,11 @@ export default function AdminOrders() {
                                     Pickup Missing
                                   </button>
                                 </PopoverTrigger>
-                                <PopoverContent className="w-[20rem] p-4 rounded-none border-gray-200 bg-white">
+                                <PopoverContent className="w-[20rem] p-4 rounded-none border-[hsl(var(--border))] bg-[hsl(var(--card))]">
                                   <div className="text-xs space-y-2">
                                     <p className="font-bold text-amber-700">No active waybill allocated for this paid order</p>
-                                    <p className="text-[10px] text-gray-400">Waybill: {waybill || "—"}</p>
-                                    <pre className="text-[10px] bg-gray-50 border border-gray-100 rounded p-2 max-h-40 overflow-auto">
+                                    <p className="text-[10px] text-[hsl(var(--muted-foreground))]">Waybill: {waybill || "—"}</p>
+                                    <pre className="text-[10px] bg-[hsl(var(--muted))] border border-[hsl(var(--border))] rounded p-2 max-h-40 overflow-auto">
 {JSON.stringify(order.redspeed?.shipmentPayload ?? order.redspeed?.trackingStatus ?? "", null, 2)}
                                     </pre>
                                   </div>
@@ -667,7 +667,7 @@ export default function AdminOrders() {
                           return null;
                         })()}
                       </div>
-                      <p className="text-[10px] uppercase tracking-widest text-gray-400 font-medium">
+                      <p className="text-[10px] uppercase tracking-widest text-[hsl(var(--muted-foreground))] font-medium">
                         ID: {order.id.slice(-8)} • CURATED ON {formatOrderDateTime(order.createdAt)}
                       </p>
                     </div>
@@ -677,15 +677,15 @@ export default function AdminOrders() {
                         <p className="font-serif text-2xl italic text-[hsl(var(--primary))]">
                           ${order.total.toFixed(2)}
                         </p>
-                        <p className="text-[8px] text-gray-400 font-bold uppercase tracking-wider">
+                        <p className="text-[8px] text-[hsl(var(--muted-foreground))] font-bold uppercase tracking-wider">
                           via {order.paymentMethod || "card link"}
                         </p>
                       </div>
-                      <div className="flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-widest text-gray-400 hover:text-black transition">
+                      <div className="flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-widest text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] transition">
                         <span>{expandedOrderId === order.id ? "Close Details" : "Expand"}</span>
                         <ChevronDown
                           className={`w-3.5 h-3.5 transition-transform duration-300 ${
-                            expandedOrderId === order.id ? "rotate-180 text-black" : ""
+                            expandedOrderId === order.id ? "rotate-180 text-[hsl(var(--foreground))]" : ""
                           }`}
                         />
                       </div>
@@ -694,12 +694,12 @@ export default function AdminOrders() {
                 </button>
 
                 {shouldShowRedspeedRetry(order) && (
-                  <div className="pt-2 flex justify-end border-t border-gray-50">
+                  <div className="pt-2 flex justify-end border-t border-[hsl(var(--border))]">
                     <button
                       type="button"
                       onClick={() => handleResendPickup(order.id)}
                       disabled={Boolean(isResendingByOrder[order.id])}
-                      className="px-5 py-2.5 bg-black text-white text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-[hsl(var(--primary))] transition-all duration-300 disabled:opacity-50"
+                      className="px-5 py-2.5 bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-[hsl(var(--primary))] transition-all duration-300 disabled:opacity-50"
                     >
                       {isResendingByOrder[order.id] ? "Requesting..." : "Resend Waybill Pickup Request"}
                     </button>
@@ -707,54 +707,54 @@ export default function AdminOrders() {
                 )}
 
                 {expandedOrderId === order.id && (
-                  <div className="pt-6 border-t border-gray-100 space-y-6">
-                    <div className="grid grid-cols-3 border border-gray-100 divide-x divide-gray-100 text-center">
+                  <div className="pt-6 border-t border-[hsl(var(--border))] space-y-6">
+                    <div className="grid grid-cols-3 border border-[hsl(var(--border))] divide-x divide-[hsl(var(--border))] text-center">
                       <div className="py-4">
-                        <span className="block text-[8px] font-bold uppercase tracking-widest text-gray-400 mb-1">Quantity</span>
-                        <span className="font-serif text-xl font-bold text-black">{order.quantity}</span>
+                        <span className="block text-[8px] font-bold uppercase tracking-widest text-[hsl(var(--muted-foreground))] mb-1">Quantity</span>
+                        <span className="font-serif text-xl font-bold text-[hsl(var(--foreground))]">{order.quantity}</span>
                       </div>
                       <div className="py-4">
-                        <span className="block text-[8px] font-bold uppercase tracking-widest text-gray-400 mb-1">Color Option</span>
-                        <span className="font-serif text-xl font-bold text-black">{order.color}</span>
+                        <span className="block text-[8px] font-bold uppercase tracking-widest text-[hsl(var(--muted-foreground))] mb-1">Color Option</span>
+                        <span className="font-serif text-xl font-bold text-[hsl(var(--foreground))]">{order.color}</span>
                       </div>
                       <div className="py-4">
-                        <span className="block text-[8px] font-bold uppercase tracking-widest text-gray-400 mb-1">Unit Price</span>
-                        <span className="font-serif text-xl font-bold text-black">${order.unitPrice.toFixed(2)}</span>
+                        <span className="block text-[8px] font-bold uppercase tracking-widest text-[hsl(var(--muted-foreground))] mb-1">Unit Price</span>
+                        <span className="font-serif text-xl font-bold text-[hsl(var(--foreground))]">${order.unitPrice.toFixed(2)}</span>
                       </div>
                     </div>
 
                     <div className="grid md:grid-cols-2 gap-6 pt-2">
-                      <div className="border border-gray-100 p-5 bg-gray-50/20">
-                        <span className="text-[9px] font-bold uppercase tracking-widest text-black block mb-4 border-b border-gray-100 pb-2">
+                      <div className="border border-[hsl(var(--border))] p-5 bg-[hsl(var(--muted))]/20">
+                        <span className="text-[9px] font-bold uppercase tracking-widest text-[hsl(var(--foreground))] block mb-4 border-b border-[hsl(var(--border))] pb-2">
                           Customer Credentials
                         </span>
-                        <div className="space-y-1.5 text-xs text-gray-500">
-                          <p className="font-bold text-black">{order.deliveryDetails.fullName}</p>
+                        <div className="space-y-1.5 text-xs text-[hsl(var(--muted-foreground))]">
+                          <p className="font-bold text-[hsl(var(--foreground))]">{order.deliveryDetails.fullName}</p>
                           <p>{order.deliveryDetails.email}</p>
                           <p>{order.deliveryDetails.phone}</p>
-                          <div className="pt-4 mt-2 border-t border-gray-100">
-                            <span className="block text-[7px] text-gray-400 uppercase tracking-wider mb-1 font-bold">Solana Wallet Identity</span>
-                            <p className="text-[10px] font-mono text-black break-all select-all">
+                          <div className="pt-4 mt-2 border-t border-[hsl(var(--border))]">
+                            <span className="block text-[7px] text-[hsl(var(--muted-foreground))] uppercase tracking-wider mb-1 font-bold">Solana Wallet Identity</span>
+                            <p className="text-[10px] font-mono text-[hsl(var(--foreground))] break-all select-all">
                               {order.walletAddress}
                             </p>
                           </div>
                         </div>
                       </div>
 
-                      <div className="border border-gray-100 p-5 bg-gray-50/20">
-                        <span className="text-[9px] font-bold uppercase tracking-widest text-black block mb-4 border-b border-gray-100 pb-2">
+                      <div className="border border-[hsl(var(--border))] p-5 bg-[hsl(var(--muted))]/20">
+                        <span className="text-[9px] font-bold uppercase tracking-widest text-[hsl(var(--foreground))] block mb-4 border-b border-[hsl(var(--border))] pb-2">
                           Shipping Destination
                         </span>
-                        <div className="space-y-1.5 text-xs text-gray-500 font-light">
-                          <p className="font-medium text-black">{order.deliveryDetails.address}</p>
+                        <div className="space-y-1.5 text-xs text-[hsl(var(--muted-foreground))] font-light">
+                          <p className="font-medium text-[hsl(var(--foreground))]">{order.deliveryDetails.address}</p>
                           <p>{order.deliveryDetails.city}, {order.deliveryDetails.state} {order.deliveryDetails.postalCode}</p>
-                          <p className="font-bold text-black uppercase tracking-wider mt-1">{order.deliveryDetails.country}</p>
+                          <p className="font-bold text-[hsl(var(--foreground))] uppercase tracking-wider mt-1">{order.deliveryDetails.country}</p>
                         </div>
                       </div>
                     </div>
 
-                    <div className="space-y-3 pt-2 border-t border-gray-50">
-                      <span className="block text-[9px] font-bold uppercase tracking-widest text-black">Manual override state</span>
+                    <div className="space-y-3 pt-2 border-t border-[hsl(var(--border))]">
+                      <span className="block text-[9px] font-bold uppercase tracking-widest text-[hsl(var(--foreground))]">Manual override state</span>
                       <div className="border border-amber-100 bg-amber-50/20 p-4 text-xs text-amber-700 flex items-start gap-2.5">
                         <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0 text-amber-600" />
                         <p className="leading-relaxed">
@@ -775,7 +775,7 @@ export default function AdminOrders() {
                           }
                           className="h-4 w-4 accent-black"
                         />
-                        <label htmlFor={`override-toggle-${order.id}`} className="text-xs text-black font-medium select-none">
+                        <label htmlFor={`override-toggle-${order.id}`} className="text-xs text-[hsl(var(--foreground))] font-medium select-none">
                           Unlock manual selector for this ledger
                         </label>
                       </div>
@@ -784,7 +784,7 @@ export default function AdminOrders() {
                         value={order.status}
                         onChange={(e) => handleStatusChange(order.id, e.target.value as OrderStatus)}
                         disabled={!overrideEnabledByOrder[order.id]}
-                        className="w-full px-4 py-3 border border-gray-150 outline-none text-xs text-black font-bold uppercase tracking-wider bg-white focus:border-black disabled:opacity-50 transition"
+                        className="w-full px-4 py-3 border border-[hsl(var(--border))] outline-none text-xs text-[hsl(var(--foreground))] font-bold uppercase tracking-wider bg-[hsl(var(--card))] focus:border-[hsl(var(--primary))] disabled:opacity-50 transition"
                       >
                         {orderStatusOptions.map((status) => (
                           <option key={status} value={status}>

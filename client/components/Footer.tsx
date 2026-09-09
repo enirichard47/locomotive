@@ -79,9 +79,18 @@ export default function Footer() {
                 </span>
               </li>
               <li>
-                <span className="text-sm text-[hsl(var(--muted-foreground))]/50 uppercase tracking-widest">
-                  Support
-                </span>
+                {isConnected ? (
+                  <Link
+                    to={isAdmin ? "/admin/support" : "/support"}
+                    className="text-sm text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--primary))] transition-colors uppercase tracking-widest"
+                  >
+                    Support
+                  </Link>
+                ) : (
+                  <span className="text-sm text-[hsl(var(--muted-foreground))]/50 uppercase tracking-widest">
+                    Support
+                  </span>
+                )}
               </li>
             </ul>
           </div>

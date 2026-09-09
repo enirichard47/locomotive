@@ -19,12 +19,15 @@ import PaymentReturn from "./pages/PaymentReturn.tsx";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminCollections from "./pages/Admin/AdminCollections";
 import AdminOrders from "./pages/Admin/AdminOrders";
+import AdminSupport from "./pages/Admin/AdminSupport";
 import HateCollection from "./pages/Collections/HateCollection";
 import MangaCollection from "./pages/Collections/MangaCollection";
 import DynamicCollection from "./pages/Collections/DynamicCollection";
 import Settings from "./pages/Settings";
 import Notifications from "./pages/Notifications";
+import Support from "./pages/Support";
 import NotFound from "./pages/NotFound";
+import SupportNotificationsListener from "./components/support/SupportNotificationsListener";
 import { prefetchCollections } from "./lib/prefetch-collections";
 
 const queryClient = new QueryClient();
@@ -51,6 +54,7 @@ const App = () => (
         <WalletProvider>
           <BrowserRouter>
             <ScrollToTop />
+            <SupportNotificationsListener />
             <Routes>
             {/* Public routes - only accessible when NOT connected */}
             <Route
@@ -112,6 +116,14 @@ const App = () => (
               }
             />
             <Route
+              path="/support"
+              element={
+                <ProtectedRoute nonAdminOnly>
+                  <Support />
+                </ProtectedRoute>
+              }
+            />
+            <Route
               path="/admin"
               element={
                 <ProtectedRoute adminOnly>
@@ -132,6 +144,14 @@ const App = () => (
               element={
                 <ProtectedRoute adminOnly>
                   <AdminOrders />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/support"
+              element={
+                <ProtectedRoute adminOnly>
+                  <AdminSupport />
                 </ProtectedRoute>
               }
             />

@@ -116,30 +116,30 @@ function FeaturedItemsEditor({
   const uploadRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
   return (
-    <div className="border border-gray-100 bg-gray-50/30 p-6 space-y-6">
-      <div className="flex items-center justify-between gap-4 flex-wrap pb-4 border-b border-gray-100">
+    <div className="border border-[hsl(var(--border))] bg-[hsl(var(--muted))]/30 p-6 space-y-6">
+      <div className="flex items-center justify-between gap-4 flex-wrap pb-4 border-b border-[hsl(var(--border))]">
         <div>
-          <h4 className="text-xs uppercase tracking-widest font-bold text-black">Featured Products</h4>
-          <p className="text-xs text-gray-400 mt-1">Add product items that will populate this collection page.</p>
+          <h4 className="text-xs uppercase tracking-widest font-bold text-[hsl(var(--foreground))]">Featured Products</h4>
+          <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">Add product items that will populate this collection page.</p>
         </div>
         <button
           type="button"
           onClick={onAdd}
-          className="px-6 py-2.5 bg-black text-white text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-[hsl(var(--primary))] transition-all duration-300"
+          className="px-6 py-2.5 bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-[hsl(var(--primary))] transition-all duration-300"
         >
           Add Item Card
         </button>
       </div>
 
       {items.length === 0 ? (
-        <div className="border border-dashed border-gray-250 p-6 text-center text-xs text-gray-400 uppercase tracking-widest font-medium py-10 bg-white">
+        <div className="border border-dashed border-[hsl(var(--border))] p-6 text-center text-xs text-[hsl(var(--muted-foreground))] uppercase tracking-widest font-medium py-10 bg-[hsl(var(--card))]">
           No items curated in this collection.
         </div>
       ) : (
         <div className="grid sm:grid-cols-2 gap-6">
           {items.map((item, index) => (
-            <div key={item.id} className="bg-white border border-gray-100 p-5 space-y-4 relative group">
-              <div className="flex items-center justify-between border-b border-gray-50 pb-2">
+            <div key={item.id} className="bg-[hsl(var(--card))] border border-[hsl(var(--border))] p-5 space-y-4 relative group">
+              <div className="flex items-center justify-between border-b border-[hsl(var(--border))] pb-2">
                 <span className="text-[10px] font-bold uppercase tracking-widest text-[hsl(var(--primary))]">
                   Product Card {index + 1}
                 </span>
@@ -154,18 +154,18 @@ function FeaturedItemsEditor({
 
               <div className="space-y-3">
                 <div>
-                  <label className="block text-[8px] font-bold uppercase tracking-widest text-gray-400 mb-1">Item Title</label>
+                  <label className="block text-[8px] font-bold uppercase tracking-widest text-[hsl(var(--muted-foreground))] mb-1">Item Title</label>
                   <input
                     type="text"
                     value={item.name}
                     onChange={(e) => onChange(item.id, "name", e.target.value)}
                     placeholder="e.g. Hate Beanie V1"
-                    className="w-full px-3 py-2 text-xs border border-gray-100 outline-none focus:border-black transition"
+                    className="w-full px-3 py-2 text-xs border border-[hsl(var(--border))] outline-none focus:border-[hsl(var(--primary))] transition"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[8px] font-bold uppercase tracking-widest text-gray-400 mb-1">Price ($)</label>
+                  <label className="block text-[8px] font-bold uppercase tracking-widest text-[hsl(var(--muted-foreground))] mb-1">Price ($)</label>
                   <input
                     type="number"
                     min="0"
@@ -173,28 +173,28 @@ function FeaturedItemsEditor({
                     value={item.price}
                     onChange={(e) => onChange(item.id, "price", e.target.value)}
                     placeholder={defaultPrice}
-                    className="w-full px-3 py-2 text-xs border border-gray-100 outline-none focus:border-black transition"
+                    className="w-full px-3 py-2 text-xs border border-[hsl(var(--border))] outline-none focus:border-[hsl(var(--primary))] transition"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[8px] font-bold uppercase tracking-widest text-gray-400 mb-1">Description</label>
+                  <label className="block text-[8px] font-bold uppercase tracking-widest text-[hsl(var(--muted-foreground))] mb-1">Description</label>
                   <textarea
                     value={item.description}
                     onChange={(e) => onChange(item.id, "description", e.target.value)}
                     placeholder="Short editorial details..."
-                    className="w-full px-3 py-2 text-xs border border-gray-100 outline-none min-h-16 focus:border-black transition"
+                    className="w-full px-3 py-2 text-xs border border-[hsl(var(--border))] outline-none min-h-16 focus:border-[hsl(var(--primary))] transition"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[8px] font-bold uppercase tracking-widest text-gray-400 mb-1">Image URL / Upload</label>
+                  <label className="block text-[8px] font-bold uppercase tracking-widest text-[hsl(var(--muted-foreground))] mb-1">Image URL / Upload</label>
                   <input
                     type="text"
                     value={item.image}
                     onChange={(e) => onChange(item.id, "image", e.target.value)}
                     placeholder={defaultImage}
-                    className="w-full px-3 py-2 text-xs border border-gray-100 outline-none focus:border-black transition mb-2"
+                    className="w-full px-3 py-2 text-xs border border-[hsl(var(--border))] outline-none focus:border-[hsl(var(--primary))] transition mb-2"
                   />
                   
                   <div className="flex items-center gap-2">
@@ -213,7 +213,7 @@ function FeaturedItemsEditor({
                     <button
                       type="button"
                       onClick={() => uploadRefs.current[item.id]?.click()}
-                      className="flex-1 py-2 border border-gray-100 text-[9px] font-bold uppercase tracking-[0.2em] hover:bg-black hover:text-white transition-all duration-300"
+                      className="flex-1 py-2 border border-[hsl(var(--border))] text-[9px] font-bold uppercase tracking-[0.2em] hover:bg-[hsl(var(--primary))] hover:text-[hsl(var(--primary-foreground))] transition-all duration-300"
                     >
                       Upload File
                     </button>
@@ -485,8 +485,8 @@ export default function AdminCollections() {
       <div className="min-h-screen bg-[hsl(var(--background))] flex flex-col">
         <AdminHeader />
         <main className="flex-1 flex items-center justify-center max-w-xl mx-auto w-full px-4 py-28 text-center">
-          <div className="border border-[hsl(var(--border))] bg-white p-12 text-center shadow-sm w-full">
-            <p className="text-gray-500 font-serif italic text-sm mb-6">Connect wallet to continue.</p>
+          <div className="border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-12 text-center shadow-sm w-full">
+            <p className="text-[hsl(var(--muted-foreground))] font-serif italic text-sm mb-6">Connect wallet to continue.</p>
             <ConnectWallet />
           </div>
         </main>
@@ -508,44 +508,44 @@ export default function AdminCollections() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[hsl(var(--foreground))]">
+    <div className="min-h-screen flex flex-col bg-[hsl(var(--background))] text-[hsl(var(--foreground))]">
       <AdminHeader />
 
       <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-16 space-y-12">
         {/* Editorial Subheader */}
-        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between pb-10 border-b border-gray-100 gap-6">
+        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between pb-10 border-b border-[hsl(var(--border))] gap-6">
           <div className="space-y-4">
             <div className="flex items-center gap-3">
               <Link
                 to="/admin"
-                className="group flex items-center justify-center w-10 h-10 border border-gray-100 hover:border-black transition-colors"
+                className="group flex items-center justify-center w-10 h-10 border border-[hsl(var(--border))] hover:border-[hsl(var(--primary))] transition-colors"
                 title="Back to System overview"
               >
-                <ArrowLeft className="w-4 h-4 text-gray-400 group-hover:text-black transition-colors" />
+                <ArrowLeft className="w-4 h-4 text-[hsl(var(--muted-foreground))] group-hover:text-[hsl(var(--foreground))] transition-colors" />
               </Link>
-              <div className="w-[1px] h-4 bg-gray-200" />
+              <div className="w-[1px] h-4 bg-[hsl(var(--border))]" />
               <div className="flex items-center gap-2">
                 <Sparkles className="w-3.5 h-3.5 text-[hsl(var(--primary))]" />
                 <span className="text-[9px] font-bold uppercase tracking-[0.4em] text-[hsl(var(--primary))]">Curation Studio</span>
               </div>
             </div>
             
-            <h1 className="font-serif text-5xl font-bold uppercase tracking-tighter text-black">
+            <h1 className="font-serif text-5xl font-bold uppercase tracking-tighter text-[hsl(var(--foreground))]">
               Lookbook <span className="italic font-light">Curation</span>
             </h1>
-            <p className="text-gray-500 font-serif italic text-base max-w-xl leading-relaxed">
+            <p className="text-[hsl(var(--muted-foreground))] font-serif italic text-base max-w-xl leading-relaxed">
               Design and launch storefront lookbooks, specify custom base prices, structure products, and toggle pre-sale discount systems.
             </p>
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 px-4 py-2.5 border border-gray-100 text-[10px] font-bold uppercase tracking-widest text-gray-400">
-              <Layers3 className="w-3.5 h-3.5 text-gray-300" />
+            <div className="flex items-center gap-2 px-4 py-2.5 border border-[hsl(var(--border))] text-[10px] font-bold uppercase tracking-widest text-[hsl(var(--muted-foreground))]">
+              <Layers3 className="w-3.5 h-3.5 text-[hsl(var(--muted-foreground))]" />
               <span>{collections.length} Total</span>
             </div>
             <button
               onClick={() => setShowForm(!showForm)}
-              className="px-6 py-3 bg-black text-white text-[10px] font-bold uppercase tracking-[0.3em] hover:bg-[hsl(var(--primary))] transition-all duration-300 shadow-sm"
+              className="px-6 py-3 bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] text-[10px] font-bold uppercase tracking-[0.3em] hover:bg-[hsl(var(--primary))] transition-all duration-300 shadow-sm"
             >
               {showForm ? "Hide Editor" : "New Collection"}
             </button>
@@ -553,58 +553,58 @@ export default function AdminCollections() {
         </div>
 
         {isLoadingCollections && (
-          <div className="border border-gray-100 p-8 text-center text-xs uppercase tracking-widest font-bold text-gray-400">
+          <div className="border border-[hsl(var(--border))] p-8 text-center text-xs uppercase tracking-widest font-bold text-[hsl(var(--muted-foreground))]">
             Fetching Lookbooks...
           </div>
         )}
 
         {/* Add Form */}
         {showForm && (
-          <div className="border border-gray-100 bg-white p-8 sm:p-10 space-y-8 shadow-sm">
-            <div className="border-b border-gray-100 pb-4">
-              <h2 className="font-serif text-2xl font-bold text-black uppercase tracking-tight">Create Lookbook</h2>
-              <p className="text-xs text-gray-400 mt-1 uppercase tracking-widest font-bold">Populate the gallery archive</p>
+          <div className="border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-8 sm:p-10 space-y-8 shadow-sm">
+            <div className="border-b border-[hsl(var(--border))] pb-4">
+              <h2 className="font-serif text-2xl font-bold text-[hsl(var(--foreground))] uppercase tracking-tight">Create Lookbook</h2>
+              <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1 uppercase tracking-widest font-bold">Populate the gallery archive</p>
             </div>
 
             <form onSubmit={handleSubmit} className="grid lg:grid-cols-3 gap-8 items-start">
               <div className="lg:col-span-2 space-y-6">
                 <div className="grid md:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-[9px] font-bold uppercase tracking-[0.2em] text-gray-400 mb-2">Collection Name</label>
+                    <label className="block text-[9px] font-bold uppercase tracking-[0.2em] text-[hsl(var(--muted-foreground))] mb-2">Collection Name</label>
                     <input
                       type="text"
                       placeholder="e.g., Hate Collection"
                       value={formData.name}
                       onChange={(e) => setFormData(p => ({ ...p, name: e.target.value }))}
-                      className="w-full px-4 py-3 border border-gray-100 outline-none focus:border-black text-sm transition"
+                      className="w-full px-4 py-3 border border-[hsl(var(--border))] outline-none focus:border-[hsl(var(--primary))] text-sm transition"
                     />
                   </div>
                   <div>
-                    <label className="block text-[9px] font-bold uppercase tracking-[0.2em] text-gray-400 mb-2">URL Slug</label>
+                    <label className="block text-[9px] font-bold uppercase tracking-[0.2em] text-[hsl(var(--muted-foreground))] mb-2">URL Slug</label>
                     <input
                       type="text"
                       placeholder="e.g., hate"
                       value={formData.path}
                       onChange={(e) => setFormData(p => ({ ...p, path: e.target.value }))}
-                      className="w-full px-4 py-3 border border-gray-100 outline-none focus:border-black text-sm transition"
+                      className="w-full px-4 py-3 border border-[hsl(var(--border))] outline-none focus:border-[hsl(var(--primary))] text-sm transition"
                     />
-                    <p className="text-[10px] text-gray-400 mt-2 uppercase tracking-wide">Path: /collections/your-slug</p>
+                    <p className="text-[10px] text-[hsl(var(--muted-foreground))] mt-2 uppercase tracking-wide">Path: /collections/your-slug</p>
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[9px] font-bold uppercase tracking-[0.2em] text-gray-400 mb-2">Description</label>
+                  <label className="block text-[9px] font-bold uppercase tracking-[0.2em] text-[hsl(var(--muted-foreground))] mb-2">Description</label>
                   <textarea
                     placeholder="Write lookbook concept details..."
                     value={formData.description}
                     onChange={(e) => setFormData(p => ({ ...p, description: e.target.value }))}
-                    className="w-full px-4 py-3 border border-gray-100 outline-none focus:border-black text-sm min-h-24 transition"
+                    className="w-full px-4 py-3 border border-[hsl(var(--border))] outline-none focus:border-[hsl(var(--primary))] text-sm min-h-24 transition"
                   />
                 </div>
 
                 <div className="grid md:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-[9px] font-bold uppercase tracking-[0.2em] text-gray-400 mb-2">Cover Image URL</label>
+                    <label className="block text-[9px] font-bold uppercase tracking-[0.2em] text-[hsl(var(--muted-foreground))] mb-2">Cover Image URL</label>
                     <div className="space-y-3">
                       <input
                         ref={createImageInputRef}
@@ -619,12 +619,12 @@ export default function AdminCollections() {
                           placeholder="/image.jpg or paste URL"
                           value={formData.image}
                           onChange={(e) => setFormData(p => ({ ...p, image: e.target.value }))}
-                          className="flex-1 px-4 py-3 border border-gray-100 outline-none focus:border-black text-sm transition"
+                          className="flex-1 px-4 py-3 border border-[hsl(var(--border))] outline-none focus:border-[hsl(var(--primary))] text-sm transition"
                         />
                         <button
                           type="button"
                           onClick={() => createImageInputRef.current?.click()}
-                          className="px-5 py-3 border border-gray-150 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-black hover:text-white transition-all"
+                          className="px-5 py-3 border border-[hsl(var(--border))] text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-[hsl(var(--primary))] hover:text-[hsl(var(--primary-foreground))] transition-all"
                         >
                           Upload
                         </button>
@@ -632,27 +632,27 @@ export default function AdminCollections() {
                     </div>
                   </div>
                   <div>
-                    <label className="block text-[9px] font-bold uppercase tracking-[0.2em] text-gray-400 mb-2">Base Price ($)</label>
+                    <label className="block text-[9px] font-bold uppercase tracking-[0.2em] text-[hsl(var(--muted-foreground))] mb-2">Base Price ($)</label>
                     <input
                       type="number"
                       min="0"
                       step="0.01"
                       value={formData.basePrice}
                       onChange={(e) => setFormData(p => ({ ...p, basePrice: e.target.value }))}
-                      className="w-full px-4 py-3 border border-gray-100 outline-none focus:border-black text-sm transition"
+                      className="w-full px-4 py-3 border border-[hsl(var(--border))] outline-none focus:border-[hsl(var(--primary))] text-sm transition"
                     />
                   </div>
                 </div>
 
                 <div className="py-2">
-                  <label className="inline-flex items-center gap-3 px-4 py-3 border border-gray-100 cursor-pointer hover:border-black transition">
+                  <label className="inline-flex items-center gap-3 px-4 py-3 border border-[hsl(var(--border))] cursor-pointer hover:border-[hsl(var(--primary))] transition">
                     <input
                       type="checkbox"
                       checked={formData.comingSoon}
                       onChange={(e) => setFormData(p => ({ ...p, comingSoon: e.target.checked }))}
                       className="w-4 h-4 accent-black"
                     />
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-black">Mark as Upcoming Lookbook</span>
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-[hsl(var(--foreground))]">Mark as Upcoming Lookbook</span>
                   </label>
                 </div>
 
@@ -666,10 +666,10 @@ export default function AdminCollections() {
                   defaultPrice={formData.basePrice || "49.99"}
                 />
 
-                <div className="flex gap-4 pt-4 border-t border-gray-50">
+                <div className="flex gap-4 pt-4 border-t border-[hsl(var(--border))]">
                   <button
                     type="submit"
-                    className="flex-1 px-8 py-4 bg-black text-white text-[11px] font-bold uppercase tracking-[0.3em] hover:bg-[hsl(var(--primary))] transition-all duration-500 shadow"
+                    className="flex-1 px-8 py-4 bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] text-[11px] font-bold uppercase tracking-[0.3em] hover:bg-[hsl(var(--primary))] transition-all duration-500 shadow"
                   >
                     Publish Lookbook
                   </button>
@@ -679,7 +679,7 @@ export default function AdminCollections() {
                       setShowForm(false);
                       setFormFeaturedItems([]);
                     }}
-                    className="px-8 py-4 border border-gray-150 text-[11px] font-bold uppercase tracking-[0.3em] hover:bg-gray-50 transition"
+                    className="px-8 py-4 border border-[hsl(var(--border))] text-[11px] font-bold uppercase tracking-[0.3em] hover:bg-[hsl(var(--muted))] transition"
                   >
                     Cancel
                   </button>
@@ -687,9 +687,9 @@ export default function AdminCollections() {
               </div>
 
               {/* Preview panel */}
-              <aside className="border border-gray-100 p-6 space-y-6 sticky top-28 bg-gray-50/20">
-                <span className="text-[9px] uppercase tracking-[0.2em] text-gray-400 font-bold block">Live Lookbook Preview</span>
-                <div className="aspect-[4/5] bg-gray-100 overflow-hidden border border-gray-100 relative group">
+              <aside className="border border-[hsl(var(--border))] p-6 space-y-6 sticky top-28 bg-[hsl(var(--muted))]/20">
+                <span className="text-[9px] uppercase tracking-[0.2em] text-[hsl(var(--muted-foreground))] font-bold block">Live Lookbook Preview</span>
+                <div className="aspect-[4/5] bg-[hsl(var(--muted))] overflow-hidden border border-[hsl(var(--border))] relative group">
                   <img
                     src={formData.image || "/locomotive_logo.jpeg"}
                     alt={formData.name || "Preview"}
@@ -705,12 +705,12 @@ export default function AdminCollections() {
                   )}
                 </div>
                 <div className="space-y-2">
-                  <h3 className="font-serif text-2xl text-black tracking-tight">{formData.name || "Untitled Lookbook"}</h3>
-                  <p className="text-xs text-gray-400 line-clamp-3 leading-relaxed font-serif italic">{formData.description || "The conceptual statement will display here."}</p>
+                  <h3 className="font-serif text-2xl text-[hsl(var(--foreground))] tracking-tight">{formData.name || "Untitled Lookbook"}</h3>
+                  <p className="text-xs text-[hsl(var(--muted-foreground))] line-clamp-3 leading-relaxed font-serif italic">{formData.description || "The conceptual statement will display here."}</p>
                 </div>
                 <div className="flex flex-wrap gap-2 text-[9px] font-bold uppercase tracking-widest pt-2">
-                  <span className="px-3 py-1 bg-white border border-gray-100 text-black font-serif italic text-xs">${Number(formData.basePrice || 0).toFixed(0)}</span>
-                  <span className="px-3 py-1 bg-white border border-gray-100 text-gray-400">/{(formData.path || "slug").trim().toLowerCase()}</span>
+                  <span className="px-3 py-1 bg-[hsl(var(--card))] border border-[hsl(var(--border))] text-[hsl(var(--foreground))] font-serif italic text-xs">${Number(formData.basePrice || 0).toFixed(0)}</span>
+                  <span className="px-3 py-1 bg-[hsl(var(--card))] border border-[hsl(var(--border))] text-[hsl(var(--muted-foreground))]">/{(formData.path || "slug").trim().toLowerCase()}</span>
                 </div>
               </aside>
             </form>
@@ -719,30 +719,30 @@ export default function AdminCollections() {
 
         {/* Collections Grid */}
         <section className="space-y-8">
-          <div className="border-b border-gray-100 pb-3">
-            <h2 className="font-serif text-2xl uppercase tracking-tight text-black">Curated Archives</h2>
-            <p className="text-xs text-gray-400 mt-1 uppercase tracking-widest font-medium">
+          <div className="border-b border-[hsl(var(--border))] pb-3">
+            <h2 className="font-serif text-2xl uppercase tracking-tight text-[hsl(var(--foreground))]">Curated Archives</h2>
+            <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1 uppercase tracking-widest font-medium">
               {collections.length} Lookbooks curated ({adminCollections.length} Custom Editions)
             </p>
           </div>
 
           <div className="grid lg:grid-cols-2 gap-8">
             {collections.length === 0 ? (
-              <div className="lg:col-span-2 border border-gray-100 py-20 text-center space-y-4">
-                <Tag className="w-8 h-8 text-gray-300 mx-auto opacity-50" />
-                <p className="text-xs uppercase tracking-widest font-bold text-gray-400">No active lookbooks</p>
+              <div className="lg:col-span-2 border border-[hsl(var(--border))] py-20 text-center space-y-4">
+                <Tag className="w-8 h-8 text-[hsl(var(--muted-foreground))] mx-auto opacity-50" />
+                <p className="text-xs uppercase tracking-widest font-bold text-[hsl(var(--muted-foreground))]">No active lookbooks</p>
               </div>
             ) : (
               collections.map((collection) => (
                 <div
                   key={collection.id}
-                  className="border border-gray-100 p-8 hover:shadow-md hover:border-gray-250 transition-all duration-500 bg-white flex flex-col justify-between"
+                  className="border border-[hsl(var(--border))] p-8 hover:shadow-md hover:border-[hsl(var(--border))] transition-all duration-500 bg-[hsl(var(--card))] flex flex-col justify-between"
                 >
                   <div className="space-y-6">
                     <div className="flex justify-between items-start gap-4">
                       <div className="space-y-4 flex-1 min-w-0">
                         {/* Image slot */}
-                        <div className="aspect-[16/9] overflow-hidden border border-gray-50 bg-gray-50 relative group">
+                        <div className="aspect-[16/9] overflow-hidden border border-[hsl(var(--border))] bg-[hsl(var(--muted))] relative group">
                           <img
                             src={collection.image}
                             alt={collection.name}
@@ -760,29 +760,29 @@ export default function AdminCollections() {
                         </div>
 
                         <div className="flex items-center gap-3 flex-wrap">
-                          <h3 className="font-serif text-2xl font-bold text-black tracking-tight">{collection.name}</h3>
+                          <h3 className="font-serif text-2xl font-bold text-[hsl(var(--foreground))] tracking-tight">{collection.name}</h3>
                           
                           <span className={`text-[8px] font-bold uppercase tracking-widest px-3 py-1 border ${
                             collection.source === "admin" 
-                              ? "bg-black text-white border-black" 
-                              : "text-gray-400 border-gray-100"
+                              ? "bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] border-[hsl(var(--primary))]" 
+                              : "text-[hsl(var(--muted-foreground))] border-[hsl(var(--border))]"
                           }`}>
                             {collection.source === "admin" ? "Custom" : "System Default"}
                           </span>
                         </div>
 
-                        <p className="text-xs text-gray-500 font-light leading-relaxed break-words">
+                        <p className="text-xs text-[hsl(var(--muted-foreground))] font-light leading-relaxed break-words">
                           {collection.description}
                         </p>
 
                         <div className="flex flex-wrap gap-2 text-[9px] font-bold uppercase tracking-widest pt-2">
-                          <span className="px-3 py-1 bg-gray-50 border border-gray-100 text-black font-serif italic text-xs">
+                          <span className="px-3 py-1 bg-[hsl(var(--muted))] border border-[hsl(var(--border))] text-[hsl(var(--foreground))] font-serif italic text-xs">
                             ${collection.basePrice.toFixed(0)} Base
                           </span>
-                          <span className="px-3 py-1 bg-gray-50 border border-gray-100 text-gray-400 break-all">
+                          <span className="px-3 py-1 bg-[hsl(var(--muted))] border border-[hsl(var(--border))] text-[hsl(var(--muted-foreground))] break-all">
                             {collection.path}
                           </span>
-                          <span className="px-3 py-1 bg-gray-50 border border-gray-100 text-black">
+                          <span className="px-3 py-1 bg-[hsl(var(--muted))] border border-[hsl(var(--border))] text-[hsl(var(--foreground))]">
                             {collection.featuredItems.length} Products Curated
                           </span>
                         </div>
@@ -793,7 +793,7 @@ export default function AdminCollections() {
                         {editingId === collection.id ? (
                           <button
                             onClick={() => setEditingId(null)}
-                            className="w-8 h-8 flex items-center justify-center border border-black text-black hover:bg-black hover:text-white transition text-xs font-bold"
+                            className="w-8 h-8 flex items-center justify-center border border-[hsl(var(--primary))] text-[hsl(var(--foreground))] hover:bg-[hsl(var(--primary))] hover:text-[hsl(var(--primary-foreground))] transition text-xs font-bold"
                           >
                             ✕
                           </button>
@@ -801,7 +801,7 @@ export default function AdminCollections() {
                           <>
                             <button
                               onClick={() => startEdit(collection)}
-                              className="w-8 h-8 flex items-center justify-center border border-gray-100 hover:border-black text-gray-400 hover:text-black transition"
+                              className="w-8 h-8 flex items-center justify-center border border-[hsl(var(--border))] hover:border-[hsl(var(--primary))] text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] transition"
                               title="Edit Lookbook"
                             >
                               <Edit2 className="w-3.5 h-3.5" />
@@ -809,7 +809,7 @@ export default function AdminCollections() {
                             {collection.source === "admin" && (
                               <button
                                 onClick={() => handleDelete(collection.id)}
-                                className="w-8 h-8 flex items-center justify-center border border-gray-100 hover:border-green-500 text-gray-400 hover:text-green-500 transition"
+                                className="w-8 h-8 flex items-center justify-center border border-[hsl(var(--border))] hover:border-green-500 text-[hsl(var(--muted-foreground))] hover:text-green-500 transition"
                                 title="Delete Lookbook"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -822,44 +822,44 @@ export default function AdminCollections() {
                   </div>
 
                   {editingId === collection.id && (
-                    <form onSubmit={handleEditSubmit} className="mt-8 pt-8 border-t border-gray-100 space-y-6">
-                      <div className="border-b border-gray-50 pb-2">
-                        <span className="text-[9px] uppercase tracking-[0.2em] text-gray-400 font-bold">Edit Lookbook Config</span>
+                    <form onSubmit={handleEditSubmit} className="mt-8 pt-8 border-t border-[hsl(var(--border))] space-y-6">
+                      <div className="border-b border-[hsl(var(--border))] pb-2">
+                        <span className="text-[9px] uppercase tracking-[0.2em] text-[hsl(var(--muted-foreground))] font-bold">Edit Lookbook Config</span>
                       </div>
                       
                       <div className="grid md:grid-cols-2 gap-4">
                         <div>
-                          <label className="block text-[8px] font-bold uppercase tracking-widest text-gray-400 mb-1">Name</label>
+                          <label className="block text-[8px] font-bold uppercase tracking-widest text-[hsl(var(--muted-foreground))] mb-1">Name</label>
                           <input
                             type="text"
                             value={editData.name}
                             onChange={(e) => setEditData((p) => ({ ...p, name: e.target.value }))}
-                            className="w-full px-3 py-2 text-xs border border-gray-100 outline-none focus:border-black transition"
+                            className="w-full px-3 py-2 text-xs border border-[hsl(var(--border))] outline-none focus:border-[hsl(var(--primary))] transition"
                           />
                         </div>
                         <div>
-                          <label className="block text-[8px] font-bold uppercase tracking-widest text-gray-400 mb-1">Slug</label>
+                          <label className="block text-[8px] font-bold uppercase tracking-widest text-[hsl(var(--muted-foreground))] mb-1">Slug</label>
                           <input
                             type="text"
                             value={editData.path}
                             onChange={(e) => setEditData((p) => ({ ...p, path: e.target.value }))}
-                            className="w-full px-3 py-2 text-xs border border-gray-100 outline-none focus:border-black transition"
+                            className="w-full px-3 py-2 text-xs border border-[hsl(var(--border))] outline-none focus:border-[hsl(var(--primary))] transition"
                           />
                         </div>
                       </div>
 
                       <div>
-                        <label className="block text-[8px] font-bold uppercase tracking-widest text-gray-400 mb-1">Description</label>
+                        <label className="block text-[8px] font-bold uppercase tracking-widest text-[hsl(var(--muted-foreground))] mb-1">Description</label>
                         <textarea
                           value={editData.description}
                           onChange={(e) => setEditData((p) => ({ ...p, description: e.target.value }))}
-                          className="w-full px-3 py-2 text-xs border border-gray-100 outline-none focus:border-black min-h-20 transition"
+                          className="w-full px-3 py-2 text-xs border border-[hsl(var(--border))] outline-none focus:border-[hsl(var(--primary))] min-h-20 transition"
                         />
                       </div>
 
                       <div className="grid md:grid-cols-[1fr_150px] gap-4">
                         <div>
-                          <label className="block text-[8px] font-bold uppercase tracking-widest text-gray-400 mb-1">Cover Image</label>
+                          <label className="block text-[8px] font-bold uppercase tracking-widest text-[hsl(var(--muted-foreground))] mb-1">Cover Image</label>
                           <input
                             ref={editImageInputRef}
                             type="file"
@@ -872,26 +872,26 @@ export default function AdminCollections() {
                               type="text"
                               value={editData.image}
                               onChange={(e) => setEditData((p) => ({ ...p, image: e.target.value }))}
-                              className="flex-1 min-w-0 px-3 py-2 text-xs border border-gray-100 outline-none focus:border-black transition"
+                              className="flex-1 min-w-0 px-3 py-2 text-xs border border-[hsl(var(--border))] outline-none focus:border-[hsl(var(--primary))] transition"
                             />
                             <button
                               type="button"
                               onClick={() => editImageInputRef.current?.click()}
-                              className="px-3 py-2 border border-gray-150 text-[9px] font-bold uppercase tracking-[0.2em] hover:bg-black hover:text-white transition shrink-0"
+                              className="px-3 py-2 border border-[hsl(var(--border))] text-[9px] font-bold uppercase tracking-[0.2em] hover:bg-[hsl(var(--primary))] hover:text-[hsl(var(--primary-foreground))] transition shrink-0"
                             >
                               Upload
                             </button>
                           </div>
                         </div>
                         <div>
-                          <label className="block text-[8px] font-bold uppercase tracking-widest text-gray-400 mb-1">Price ($)</label>
+                          <label className="block text-[8px] font-bold uppercase tracking-widest text-[hsl(var(--muted-foreground))] mb-1">Price ($)</label>
                           <input
                             type="number"
                             min="0"
                             step="0.01"
                             value={editData.basePrice}
                             onChange={(e) => setEditData((p) => ({ ...p, basePrice: e.target.value }))}
-                            className="w-full px-3 py-2 text-xs border border-gray-100 outline-none focus:border-black transition"
+                            className="w-full px-3 py-2 text-xs border border-[hsl(var(--border))] outline-none focus:border-[hsl(var(--primary))] transition"
                           />
                         </div>
                       </div>
@@ -904,7 +904,7 @@ export default function AdminCollections() {
                             onChange={(e) => setEditData((p) => ({ ...p, comingSoon: e.target.checked }))}
                             className="w-4 h-4 accent-black"
                           />
-                          <span className="text-[10px] font-bold uppercase tracking-widest text-black">Upcoming Lookbook</span>
+                          <span className="text-[10px] font-bold uppercase tracking-widest text-[hsl(var(--foreground))]">Upcoming Lookbook</span>
                         </label>
                       </div>
 
@@ -919,7 +919,7 @@ export default function AdminCollections() {
                       />
 
                       <div className="flex gap-2 pt-2">
-                        <button type="submit" className="px-6 py-2.5 bg-black text-white text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-[hsl(var(--primary))] transition-all duration-300">
+                        <button type="submit" className="px-6 py-2.5 bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-[hsl(var(--primary))] transition-all duration-300">
                           Save Lookbook
                         </button>
                         <button
@@ -928,7 +928,7 @@ export default function AdminCollections() {
                             setEditingId(null);
                             setEditFeaturedItems([]);
                           }}
-                          className="px-6 py-2.5 border border-gray-150 text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-gray-50 transition"
+                          className="px-6 py-2.5 border border-[hsl(var(--border))] text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-[hsl(var(--muted))] transition"
                         >
                           Cancel
                         </button>

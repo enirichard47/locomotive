@@ -154,6 +154,76 @@
     background-color: hsl(var(--background)) !important;
   }
 
+  /* Opacity-variant neutral backgrounds not covered by the exact class list
+     above (e.g. bg-gray-50/30, bg-gray-50/60 used on admin support pages) —
+     matched via substring so any future opacity fraction is covered too,
+     without needing a new rule added here every time one shows up. */
+  .dark [class*="bg-gray-50/"],
+  .dark [class*="bg-gray-100/"],
+  .dark [class*="bg-neutral-50/"],
+  .dark [class*="bg-neutral-100/"] {
+    background-color: hsl(var(--card)) !important;
+  }
+
+  /* Status/semantic accent colors (order status badges, conversation status
+     chips): a pale light-mode pastel background reads as a washed-out,
+     disconnected patch against the dark theme's near-black surface, so each
+     hue gets a dark "chip" background + brighter text instead of trying to
+     keep the light-mode pastel. Saturated -500 dots/icons are left alone —
+     medium-saturation colors already read fine on a dark background. */
+  .dark :is(.bg-amber-50, .bg-amber-50\/20) {
+    background-color: hsl(38 45% 18%) !important;
+  }
+  .dark :is(.text-amber-600, .text-amber-700) {
+    color: hsl(38 92% 65%) !important;
+  }
+  .dark :is(.border-amber-100, .border-amber-150, .border-amber-250) {
+    border-color: hsl(38 70% 45% / 0.35) !important;
+  }
+
+  .dark .bg-blue-50 {
+    background-color: hsl(217 45% 18%) !important;
+  }
+  .dark .text-blue-700 {
+    color: hsl(217 90% 72%) !important;
+  }
+  .dark .border-blue-200 {
+    border-color: hsl(217 65% 50% / 0.35) !important;
+  }
+
+  .dark .bg-emerald-50 {
+    background-color: hsl(160 40% 16%) !important;
+  }
+  .dark .text-emerald-800 {
+    color: hsl(160 70% 68%) !important;
+  }
+  .dark .border-emerald-250 {
+    border-color: hsl(160 55% 45% / 0.35) !important;
+  }
+
+  .dark .bg-green-50 {
+    background-color: hsl(142 40% 16%) !important;
+  }
+  .dark :is(.text-green-500, .text-green-600, .text-green-700) {
+    color: hsl(142 65% 68%) !important;
+  }
+  .dark :is(.border-green-150, .border-green-200) {
+    border-color: hsl(142 55% 42% / 0.35) !important;
+  }
+  .dark [class*="bg-green-500/"] {
+    background-color: hsl(142 40% 20% / 0.5) !important;
+  }
+
+  .dark .bg-purple-50 {
+    background-color: hsl(270 40% 18%) !important;
+  }
+  .dark .text-purple-700 {
+    color: hsl(270 80% 78%) !important;
+  }
+  .dark .border-purple-200 {
+    border-color: hsl(270 55% 50% / 0.35) !important;
+  }
+
   .dark .hero-card-white,
   .dark .hero-card-inner-white {
     background-color: #fff !important;

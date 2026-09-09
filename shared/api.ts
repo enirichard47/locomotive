@@ -94,6 +94,80 @@ export interface SupportTicketResponse {
 }
 
 /**
+ * Wallet-authenticated support chat
+ */
+
+export type SupportConversationStatus = "open" | "pending" | "resolved";
+export type SupportSenderType = "customer" | "admin";
+
+export const SUPPORT_MESSAGE_MAX_LENGTH = 4000;
+export const SUPPORT_ATTACHMENT_MAX_SIZE_BYTES = 5 * 1024 * 1024;
+export const SUPPORT_ATTACHMENT_ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+
+export interface SupportConversationLastMessage {
+  message: string;
+  senderType: SupportSenderType;
+  createdAt: string;
+}
+
+export interface SupportConversation {
+  id: string;
+  walletAddress: string;
+  orderId?: string | null;
+  subject?: string | null;
+  status: SupportConversationStatus;
+  createdAt: string;
+  updatedAt: string;
+  unreadCount?: number;
+  lastMessage?: SupportConversationLastMessage | null;
+}
+
+export interface SupportMessage {
+  id: string;
+  conversationId: string;
+  senderType: SupportSenderType;
+  senderWallet?: string | null;
+  message?: string | null;
+  attachmentUrl?: string | null;
+  attachmentMimeType?: string | null;
+  attachmentSizeBytes?: number | null;
+  createdAt: string;
+  readAt?: string | null;
+}
+
+export interface SupportConversationListResponse {
+  conversations: SupportConversation[];
+  hasMore: boolean;
+}
+
+export interface SupportConversationCreateRequest {
+  subject?: string;
+  orderId?: string;
+  message?: string;
+}
+
+export interface SupportConversationCreateResponse {
+  conversation: SupportConversation;
+}
+
+export interface SupportMessageListResponse {
+  messages: SupportMessage[];
+  hasMore: boolean;
+}
+
+export interface SupportMessageCreateRequest {
+  message: string;
+}
+
+export interface SupportMessageCreateResponse {
+  message: SupportMessage;
+}
+
+export interface SupportConversationStatusUpdateRequest {
+  status: SupportConversationStatus;
+}
+
+/**
  * Supabase Database Types
  * These represent the structure of your Supabase tables
  */

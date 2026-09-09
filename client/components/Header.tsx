@@ -107,6 +107,11 @@ export default function Header() {
                 Dashboard
               </NavLink>
             )}
+            {isConnected && !canAccessAdmin && (
+              <NavLink to="/support" className={navLinkClasses}>
+                Support
+              </NavLink>
+            )}
             {isConnected && canAccessAdmin && (
               <NavLink to="/admin" className={navLinkClasses}>
                 Admin
@@ -177,6 +182,11 @@ export default function Header() {
             {isConnected && (
               <NavLink to="/dashboard" className={navLinkClasses} onClick={() => setIsMenuOpen(false)}>
                 Dashboard
+              </NavLink>
+            )}
+            {isConnected && !canAccessAdmin && (
+              <NavLink to="/support" className={navLinkClasses} onClick={() => setIsMenuOpen(false)}>
+                Support
               </NavLink>
             )}
             {isConnected && canAccessAdmin && (

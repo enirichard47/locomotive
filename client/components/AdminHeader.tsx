@@ -1,12 +1,50 @@
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import ConnectWallet from "./ConnectWallet";
+import ThemeToggle from "./ThemeToggle";
 import { useWallet } from "@/contexts/WalletContext";
 import { Menu, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { getAdminSupportConversations } from "@/lib/support";
+import { subscribeToAdminInbox } from "@/lib/support-realtime";
 
 export default function AdminHeader() {
-  const { walletAddress } = useWallet();
+  const { walletAddress, isAdmin } = useWallet();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [unreadSupportCount, setUnreadSupportCount] = useState(0);
+  const location = useLocation();
+
+  useEffect(() => {
+    if (!isAdmin) {
+      setUnreadSupportCount(0);
+      return;
+    }
+
+    let mounted = true;
+
+    const refreshUnread = () => {
+      getAdminSupportConversations({})
+        .then(({ conversations }) => {
+          if (!mounted) return;
+          setUnreadSupportCount(conversations.reduce((sum, c) => sum + (c.unreadCount || 0), 0));
+        })
+        .catch(() => {
+          if (mounted) setUnreadSupportCount(0);
+        });
+    };
+
+    refreshUnread();
+
+    // Re-sync from the server on every navigation (e.g. after opening a
+    // conversation on /admin/support marks its messages read) rather than
+    // trying to track exact per-message read state locally.
+    const unsubscribeRealtime = subscribeToAdminInbox(() => refreshUnread());
+
+    return () => {
+      mounted = false;
+      unsubscribeRealtime();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAdmin, location.pathname]);
 
   const navLinkClasses = ({ isActive }: { isActive: boolean }) =>
     `relative py-1 text-xs uppercase tracking-[0.2em] font-bold transition-all duration-300 hover:text-[hsl(var(--primary))] ${
@@ -49,25 +87,37 @@ export default function AdminHeader() {
               <NavLink to="/admin/orders" className={navLinkClasses}>
                 Orders
               </NavLink>
+              <NavLink to="/admin/support" className={(props) => `relative ${navLinkClasses(props)}`}>
+                Support
+                {unreadSupportCount > 0 && (
+                  <span className="absolute -top-2.5 -right-3 inline-flex items-center justify-center min-w-[16px] h-[16px] px-1 rounded-full bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] text-[8px] font-bold">
+                    {unreadSupportCount > 99 ? "99+" : unreadSupportCount}
+                  </span>
+                )}
+              </NavLink>
             </nav>
 
             {/* Connect Wallet Button - Desktop */}
             <div className="hidden md:flex items-center gap-3">
+              <ThemeToggle />
               <ConnectWallet />
             </div>
 
             {/* Mobile Menu Button */}
-            <button
-              className="md:hidden p-2 rounded-xl text-[hsl(var(--foreground))] hover:text-[hsl(var(--primary))] transition-colors"
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              aria-label="Toggle menu"
-            >
-              {isMenuOpen ? (
-                <X className="w-6 h-6" />
-              ) : (
-                <Menu className="w-6 h-6" />
-              )}
-            </button>
+            <div className="md:hidden flex items-center gap-2">
+              <ThemeToggle />
+              <button
+                className="p-2 rounded-xl text-[hsl(var(--foreground))] hover:text-[hsl(var(--primary))] transition-colors"
+                onClick={() => setIsMenuOpen(!isMenuOpen)}
+                aria-label="Toggle menu"
+              >
+                {isMenuOpen ? (
+                  <X className="w-6 h-6" />
+                ) : (
+                  <Menu className="w-6 h-6" />
+                )}
+              </button>
+            </div>
           </div>
         </div>
 
@@ -96,6 +146,18 @@ export default function AdminHeader() {
                 onClick={() => setIsMenuOpen(false)}
               >
                 Orders
+              </NavLink>
+              <NavLink
+                to="/admin/support"
+                className={(props) => `relative inline-block ${navLinkClasses(props)}`}
+                onClick={() => setIsMenuOpen(false)}
+              >
+                Support
+                {unreadSupportCount > 0 && (
+                  <span className="absolute -top-2.5 -right-4 inline-flex items-center justify-center min-w-[16px] h-[16px] px-1 rounded-full bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] text-[8px] font-bold">
+                    {unreadSupportCount > 99 ? "99+" : unreadSupportCount}
+                  </span>
+                )}
               </NavLink>
               <div className="pt-4 border-t border-[hsl(var(--border))] w-full flex justify-center">
                 <ConnectWallet />

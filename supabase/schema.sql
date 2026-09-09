@@ -13,6 +13,28 @@ on conflict (id) do update set
   file_size_limit = excluded.file_size_limit,
   allowed_mime_types = excluded.allowed_mime_types;
 
+-- Voice messages were removed from the support chat feature before launch.
+-- Supabase blocks direct `delete from storage.buckets` via SQL (must go
+-- through the Storage API instead), so this can't be cleaned up here. If an
+-- earlier run of this script created a 'support-audio' bucket, it's empty
+-- and harmless — remove it manually from Storage in the Supabase dashboard
+-- if you want it gone; leaving it in place changes nothing.
+
+-- Private bucket for support-chat image attachments. Never made public; the
+-- server issues short-lived signed URLs to authorized users only.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'support-attachments',
+  'support-attachments',
+  false,
+  5242880,
+  array['image/jpeg', 'image/png', 'image/webp', 'image/gif']::text[]
+)
+on conflict (id) do update set
+  public = excluded.public,
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
+
 -- ----------
 -- Enums
 -- ----------
@@ -31,6 +53,14 @@ begin
 
   if not exists (select 1 from pg_type where typname = 'payment_method') then
     create type public.payment_method as enum ('payment-link');
+  end if;
+
+  if not exists (select 1 from pg_type where typname = 'support_conversation_status') then
+    create type public.support_conversation_status as enum ('open', 'pending', 'resolved');
+  end if;
+
+  if not exists (select 1 from pg_type where typname = 'support_sender_type') then
+    create type public.support_sender_type as enum ('customer', 'admin');
   end if;
 end $$;
 
@@ -162,6 +192,81 @@ alter table public.support_tickets
   alter column ticket_code set default public.generate_ticket_code();
 
 -- ----------
+-- Support chat (wallet-authenticated)
+-- ----------
+create table if not exists public.support_conversations (
+  id uuid primary key default gen_random_uuid(),
+  wallet_address text not null,
+  order_id text references public.orders(id) on delete set null,
+  subject text,
+  status public.support_conversation_status not null default 'open',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint support_conversations_subject_length check (subject is null or length(subject) <= 200)
+);
+
+-- Re-runnable so it also lands on a database from an earlier version of
+-- this script that created the table without the constraint above.
+alter table public.support_conversations drop constraint if exists support_conversations_subject_length;
+alter table public.support_conversations add constraint support_conversations_subject_length
+  check (subject is null or length(subject) <= 200);
+
+create table if not exists public.support_messages (
+  id uuid primary key default gen_random_uuid(),
+  conversation_id uuid not null references public.support_conversations(id) on delete cascade,
+  sender_type public.support_sender_type not null,
+  sender_wallet text,
+  message text,
+  attachment_path text,
+  attachment_mime_type text,
+  attachment_size_bytes integer,
+  created_at timestamptz not null default now(),
+  read_at timestamptz,
+  constraint support_messages_message_length check (message is null or length(message) <= 4000),
+  constraint support_messages_message_not_empty check (message is null or length(trim(message)) > 0),
+  constraint support_messages_has_content check (
+    (message is not null and length(trim(message)) > 0) or attachment_path is not null
+  )
+);
+
+-- Voice messages were removed from the support chat feature before launch;
+-- clean up the earlier columns/constraint/type if an older run of this
+-- script already created them. No-ops on a fresh install.
+alter table public.support_messages drop constraint if exists support_messages_content_by_type;
+alter table public.support_messages drop column if exists message_type;
+alter table public.support_messages drop column if exists audio_path;
+alter table public.support_messages drop column if exists audio_mime_type;
+alter table public.support_messages drop column if exists audio_duration_seconds;
+alter table public.support_messages drop column if exists audio_size_bytes;
+drop type if exists public.support_message_type;
+
+-- Image attachments: add the columns and relax `message` back to nullable
+-- (an earlier version of this script made it NOT NULL) so an image can be
+-- sent with no caption. No-ops on a fresh install, since the CREATE TABLE
+-- above already has the right shape.
+alter table public.support_messages add column if not exists attachment_path text;
+alter table public.support_messages add column if not exists attachment_mime_type text;
+alter table public.support_messages add column if not exists attachment_size_bytes integer;
+
+do $$
+begin
+  alter table public.support_messages alter column message drop not null;
+exception when others then
+  null;
+end $$;
+
+alter table public.support_messages drop constraint if exists support_messages_message_check;
+alter table public.support_messages drop constraint if exists support_messages_message_length;
+alter table public.support_messages add constraint support_messages_message_length
+  check (message is null or length(message) <= 4000);
+alter table public.support_messages drop constraint if exists support_messages_message_not_empty;
+alter table public.support_messages add constraint support_messages_message_not_empty
+  check (message is null or length(trim(message)) > 0);
+alter table public.support_messages drop constraint if exists support_messages_has_content;
+alter table public.support_messages add constraint support_messages_has_content
+  check ((message is not null and length(trim(message)) > 0) or attachment_path is not null);
+
+-- ----------
 -- Indexes
 -- ----------
 create index if not exists idx_orders_wallet_address on public.orders(wallet_address);
@@ -172,6 +277,11 @@ create index if not exists idx_checkout_sessions_created_at on public.checkout_s
 create index if not exists idx_support_tickets_email on public.support_tickets(email);
 create index if not exists idx_support_tickets_created_at on public.support_tickets(created_at desc);
 create index if not exists idx_collections_source on public.collections(source);
+create index if not exists idx_support_conversations_wallet_address on public.support_conversations(wallet_address);
+create index if not exists idx_support_conversations_status on public.support_conversations(status);
+create index if not exists idx_support_conversations_created_at on public.support_conversations(created_at desc);
+create index if not exists idx_support_messages_conversation_id on public.support_messages(conversation_id);
+create index if not exists idx_support_messages_created_at on public.support_messages(created_at desc);
 
 -- ----------
 -- updated_at triggers
@@ -206,6 +316,26 @@ create trigger trg_support_tickets_updated_at
 before update on public.support_tickets
 for each row execute procedure public.set_updated_at();
 
+drop trigger if exists trg_support_conversations_updated_at on public.support_conversations;
+create trigger trg_support_conversations_updated_at
+before update on public.support_conversations
+for each row execute procedure public.set_updated_at();
+
+-- ----------
+-- Realtime: publish support_messages inserts to subscribed clients
+-- ----------
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'support_messages'
+  ) then
+    alter publication supabase_realtime add table public.support_messages;
+  end if;
+end $$;
+
 -- ----------
 -- RLS (safe defaults for this app)
 -- ----------
@@ -215,6 +345,8 @@ alter table public.products enable row level security;
 alter table public.orders enable row level security;
 alter table public.checkout_sessions enable row level security;
 alter table public.support_tickets enable row level security;
+alter table public.support_conversations enable row level security;
+alter table public.support_messages enable row level security;
 
 -- Public read for storefront content
 drop policy if exists "collections_public_read" on public.collections;
@@ -255,6 +387,28 @@ using (true);
 drop policy if exists "checkout_sessions_no_public_access" on public.checkout_sessions;
 create policy "checkout_sessions_no_public_access"
 on public.checkout_sessions
+for all
+to anon, authenticated
+using (false)
+with check (false);
+
+-- Support chat has no Supabase-auth identity to key RLS off of (this app
+-- authenticates wallets via a signed HMAC cookie verified in Express, not
+-- Supabase Auth). All conversation/message reads and writes are therefore
+-- mediated exclusively by the server (service-role key), which enforces
+-- wallet ownership and admin checks per request. Deny anon/authenticated
+-- direct table access outright so a leaked anon key can't read chat content.
+drop policy if exists "support_conversations_no_public_access" on public.support_conversations;
+create policy "support_conversations_no_public_access"
+on public.support_conversations
+for all
+to anon, authenticated
+using (false)
+with check (false);
+
+drop policy if exists "support_messages_no_public_access" on public.support_messages;
+create policy "support_messages_no_public_access"
+on public.support_messages
 for all
 to anon, authenticated
 using (false)

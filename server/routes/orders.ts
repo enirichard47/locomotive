@@ -422,7 +422,7 @@ export const handleConfirmPaidOrder: RequestHandler = async (req, res) => {
         requested: boolean;
         waybillNumber: string | null;
         alreadyExists: boolean;
-        status: "processing" | "failed";
+        status: "processing" | "failed" | "skipped";
       }
     | undefined;
 
@@ -437,10 +437,15 @@ export const handleConfirmPaidOrder: RequestHandler = async (req, res) => {
       });
 
       pickupResult = {
-        requested: true,
+        requested: shipment.pickupStatus !== "skipped",
         waybillNumber: shipment.waybillNumber ?? null,
         alreadyExists: Boolean(shipment.alreadyExists),
-        status: shipment.pickupStatus === "failed" ? "failed" : "processing",
+        status:
+          shipment.pickupStatus === "failed"
+            ? "failed"
+            : shipment.pickupStatus === "skipped"
+              ? "skipped"
+              : "processing",
       };
     } catch (error) {
       pickupResult = {

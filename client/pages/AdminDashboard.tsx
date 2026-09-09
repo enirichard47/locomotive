@@ -5,7 +5,7 @@ import ConnectWallet from "@/components/ConnectWallet";
 import { useWallet } from "@/contexts/WalletContext";
 import { getAllCollections, getOrders } from "../lib/storefront";
 import type { CollectionItem, StoreOrder } from "../lib/storefront";
-import { LayoutGrid, Package, ArrowRight, TrendingUp } from "lucide-react";
+import { LayoutGrid, Package, ArrowRight, TrendingUp, MessageCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 
 export default function AdminDashboard() {
@@ -45,15 +45,15 @@ export default function AdminDashboard() {
       <div className="min-h-screen bg-[hsl(var(--background))] text-[hsl(var(--foreground))] selection:bg-[hsl(var(--primary))] selection:text-[hsl(var(--primary-foreground))] flex flex-col">
         <AdminHeader />
         <main className="flex-1 flex items-center justify-center max-w-xl mx-auto w-full px-4 py-28">
-          <div className="border border-[hsl(var(--border))] bg-white p-12 text-center shadow-sm w-full">
+          <div className="border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-12 text-center shadow-sm w-full">
             <span className="text-[9px] font-bold uppercase tracking-[0.4em] text-[hsl(var(--primary))] block mb-4">
               Authorized Entry
             </span>
-            <h1 className="font-serif text-4xl font-bold leading-tight uppercase text-black mb-4">
+            <h1 className="font-serif text-4xl font-bold leading-tight uppercase text-[hsl(var(--foreground))] mb-4">
               Admin <br />
               <span className="italic font-light">Dashboard</span>
             </h1>
-            <p className="text-gray-500 font-serif italic text-sm mb-10 leading-relaxed">
+            <p className="text-[hsl(var(--muted-foreground))] font-serif italic text-sm mb-10 leading-relaxed">
               "Access is restricted to verified store administrators. Connect your credentialed wallet below."
             </p>
             <div className="inline-flex">
@@ -75,10 +75,10 @@ export default function AdminDashboard() {
             <span className="text-[9px] font-bold uppercase tracking-[0.4em] text-green-600 block mb-4">
               Security Alert
             </span>
-            <h1 className="font-serif text-4xl font-bold leading-tight uppercase text-black mb-4">
+            <h1 className="font-serif text-4xl font-bold leading-tight uppercase text-[hsl(var(--foreground))] mb-4">
               Access <span className="italic font-light text-green-600">Denied</span>
             </h1>
-            <p className="text-gray-500 font-serif italic text-sm mb-8 leading-relaxed">
+            <p className="text-[hsl(var(--muted-foreground))] font-serif italic text-sm mb-8 leading-relaxed">
               "Your connected wallet address is not registered in the control list of administrators. Verify your credentials."
             </p>
           </div>
@@ -89,12 +89,12 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[hsl(var(--foreground))]">
+    <div className="min-h-screen flex flex-col bg-[hsl(var(--background))] text-[hsl(var(--foreground))]">
       <AdminHeader />
 
       <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-16 space-y-16">
         {/* Editorial Header Section */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-end border-b border-gray-100 pb-12 gap-6">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-end border-b border-[hsl(var(--border))] pb-12 gap-6">
           <div className="space-y-4">
             <div className="flex items-center gap-3">
               <div className="w-8 h-[1px] bg-[hsl(var(--primary))]" />
@@ -102,66 +102,66 @@ export default function AdminDashboard() {
                 Studio Hub
               </span>
             </div>
-            <h1 className="font-serif text-5xl md:text-7xl font-bold uppercase tracking-tighter text-black">
+            <h1 className="font-serif text-5xl md:text-7xl font-bold uppercase tracking-tighter text-[hsl(var(--foreground))]">
               System <span className="italic font-light text-[hsl(var(--primary))]">Overview</span>
             </h1>
-            <p className="text-gray-500 font-serif italic text-lg max-w-md">
+            <p className="text-[hsl(var(--muted-foreground))] font-serif italic text-lg max-w-md">
               Welcome to the administrator control center. Curate collections, track payments, and review fulfillment metrics.
             </p>
           </div>
         </div>
 
         {/* Minimalist Stats Grid */}
-        <section className="grid sm:grid-cols-3 border border-gray-100 divide-y sm:divide-y-0 sm:divide-x divide-gray-100 shadow-sm">
+        <section className="grid sm:grid-cols-3 border border-[hsl(var(--border))] divide-y sm:divide-y-0 sm:divide-x divide-[hsl(var(--border))] shadow-sm">
           {/* Total Orders Card */}
-          <div className="p-10 hover:bg-gray-50/50 transition-colors group">
+          <div className="p-10 hover:bg-[hsl(var(--muted))]/50 transition-colors group">
             <div className="flex items-start justify-between mb-8">
-              <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-gray-400">
+              <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-[hsl(var(--muted-foreground))]">
                 Orders Registered
               </span>
-              <Package className="w-4 h-4 text-gray-300 group-hover:text-black transition-colors" />
+              <Package className="w-4 h-4 text-[hsl(var(--muted-foreground))] group-hover:text-[hsl(var(--foreground))] transition-colors" />
             </div>
             <div className="space-y-2">
-              <p className="font-slab text-5xl font-bold text-black tracking-tight">
+              <p className="font-slab text-5xl font-bold text-[hsl(var(--foreground))] tracking-tight">
                 {orders.length}
               </p>
-              <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">
+              <p className="text-[10px] text-[hsl(var(--muted-foreground))] font-bold uppercase tracking-widest">
                 {orders.length > 0 ? "Fulfillment pending" : "No orders yet"}
               </p>
             </div>
           </div>
 
           {/* Total Income Card */}
-          <div className="p-10 hover:bg-gray-50/50 transition-colors group">
+          <div className="p-10 hover:bg-[hsl(var(--muted))]/50 transition-colors group">
             <div className="flex items-start justify-between mb-8">
-              <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-gray-400">
+              <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-[hsl(var(--muted-foreground))]">
                 Total Earnings
               </span>
-              <TrendingUp className="w-4 h-4 text-gray-300 group-hover:text-black transition-colors" />
+              <TrendingUp className="w-4 h-4 text-[hsl(var(--muted-foreground))] group-hover:text-[hsl(var(--foreground))] transition-colors" />
             </div>
             <div className="space-y-2">
-              <p className="font-slab text-5xl font-bold text-black tracking-tight">
+              <p className="font-slab text-5xl font-bold text-[hsl(var(--foreground))] tracking-tight">
                 ${totalRevenue.toFixed(2)}
               </p>
-              <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">
+              <p className="text-[10px] text-[hsl(var(--muted-foreground))] font-bold uppercase tracking-widest">
                 Across {orders.length} transaction{orders.length !== 1 ? "s" : ""}
               </p>
             </div>
           </div>
 
           {/* Collections Card */}
-          <div className="p-10 hover:bg-gray-50/50 transition-colors group">
+          <div className="p-10 hover:bg-[hsl(var(--muted))]/50 transition-colors group">
             <div className="flex items-start justify-between mb-8">
-              <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-gray-400">
+              <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-[hsl(var(--muted-foreground))]">
                 Curated Volumes
               </span>
-              <LayoutGrid className="w-4 h-4 text-gray-300 group-hover:text-black transition-colors" />
+              <LayoutGrid className="w-4 h-4 text-[hsl(var(--muted-foreground))] group-hover:text-[hsl(var(--foreground))] transition-colors" />
             </div>
             <div className="space-y-2">
-              <p className="font-slab text-5xl font-bold text-black tracking-tight">
+              <p className="font-slab text-5xl font-bold text-[hsl(var(--foreground))] tracking-tight">
                 {collections.length}
               </p>
-              <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">
+              <p className="text-[10px] text-[hsl(var(--muted-foreground))] font-bold uppercase tracking-widest">
                 Includes {adminCollections} custom release{adminCollections !== 1 ? 's' : ''}
               </p>
             </div>
@@ -169,30 +169,30 @@ export default function AdminDashboard() {
         </section>
 
         {/* Large Navigation Cards */}
-        <section className="grid md:grid-cols-2 gap-8">
+        <section className="grid md:grid-cols-3 gap-8">
           <Link
             to="/admin/collections"
-            className="group relative border border-gray-100 rounded-3xl p-10 bg-white hover:shadow-xl hover:-translate-y-2 transition-all duration-500 overflow-hidden flex flex-col justify-between min-h-[300px]"
+            className="group relative border border-[hsl(var(--border))] rounded-3xl p-10 bg-[hsl(var(--card))] hover:shadow-xl hover:-translate-y-2 transition-all duration-500 overflow-hidden flex flex-col justify-between min-h-[300px]"
           >
             {/* Visual background lines */}
-            <div className="absolute top-0 right-0 w-40 h-40 bg-gray-50 rounded-full blur-3xl opacity-50 group-hover:opacity-100 transition-opacity" />
+            <div className="absolute top-0 right-0 w-40 h-40 bg-[hsl(var(--muted))] rounded-full blur-3xl opacity-50 group-hover:opacity-100 transition-opacity" />
             
             <div className="relative z-10 flex justify-between items-start">
               <div className="space-y-3">
                 <span className="text-[9px] font-bold uppercase tracking-[0.3em] text-[hsl(var(--primary))]">
                   Gallery Curation
                 </span>
-                <h3 className="font-serif text-3xl font-bold text-black group-hover:italic transition-all duration-300">
+                <h3 className="font-serif text-3xl font-bold text-[hsl(var(--foreground))] group-hover:italic transition-all duration-300">
                   Collections Studio
                 </h3>
-                <p className="text-gray-500 text-sm leading-relaxed max-w-sm">
+                <p className="text-[hsl(var(--muted-foreground))] text-sm leading-relaxed max-w-sm">
                   Create new dynamic lookbooks, update product items, change base prices, and manage launch phases.
                 </p>
               </div>
-              <LayoutGrid className="w-6 h-6 text-gray-400 group-hover:text-[hsl(var(--primary))] transition-colors" />
+              <LayoutGrid className="w-6 h-6 text-[hsl(var(--muted-foreground))] group-hover:text-[hsl(var(--primary))] transition-colors" />
             </div>
 
-            <div className="relative z-10 w-full py-4 mt-8 bg-black text-white text-[10px] font-bold uppercase tracking-[0.4em] group-hover:bg-[hsl(var(--primary))] transition-all duration-500 text-center rounded-sm flex items-center justify-center gap-2">
+            <div className="relative z-10 w-full py-4 mt-8 bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] text-[10px] font-bold uppercase tracking-[0.4em] group-hover:bg-[hsl(var(--primary))] transition-all duration-500 text-center rounded-sm flex items-center justify-center gap-2">
               <span>Manage Collections</span>
               <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
             </div>
@@ -200,28 +200,56 @@ export default function AdminDashboard() {
 
           <Link
             to="/admin/orders"
-            className="group relative border border-gray-100 rounded-3xl p-10 bg-white hover:shadow-xl hover:-translate-y-2 transition-all duration-500 overflow-hidden flex flex-col justify-between min-h-[300px]"
+            className="group relative border border-[hsl(var(--border))] rounded-3xl p-10 bg-[hsl(var(--card))] hover:shadow-xl hover:-translate-y-2 transition-all duration-500 overflow-hidden flex flex-col justify-between min-h-[300px]"
           >
             {/* Visual background lines */}
-            <div className="absolute top-0 right-0 w-40 h-40 bg-gray-50 rounded-full blur-3xl opacity-50 group-hover:opacity-100 transition-opacity" />
+            <div className="absolute top-0 right-0 w-40 h-40 bg-[hsl(var(--muted))] rounded-full blur-3xl opacity-50 group-hover:opacity-100 transition-opacity" />
 
             <div className="relative z-10 flex justify-between items-start">
               <div className="space-y-3">
                 <span className="text-[9px] font-bold uppercase tracking-[0.3em] text-[hsl(var(--primary))]">
                   Fulfillment Log
                 </span>
-                <h3 className="font-serif text-3xl font-bold text-black group-hover:italic transition-all duration-300">
+                <h3 className="font-serif text-3xl font-bold text-[hsl(var(--foreground))] group-hover:italic transition-all duration-300">
                   Store Orders
                 </h3>
-                <p className="text-gray-500 text-sm leading-relaxed max-w-sm">
+                <p className="text-[hsl(var(--muted-foreground))] text-sm leading-relaxed max-w-sm">
                   Track buyer transactions, review shipping details, check waybills, and update manual order status.
                 </p>
               </div>
-              <Package className="w-6 h-6 text-gray-400 group-hover:text-[hsl(var(--primary))] transition-colors" />
+              <Package className="w-6 h-6 text-[hsl(var(--muted-foreground))] group-hover:text-[hsl(var(--primary))] transition-colors" />
             </div>
 
-            <div className="relative z-10 w-full py-4 mt-8 bg-black text-white text-[10px] font-bold uppercase tracking-[0.4em] group-hover:bg-[hsl(var(--primary))] transition-all duration-500 text-center rounded-sm flex items-center justify-center gap-2">
+            <div className="relative z-10 w-full py-4 mt-8 bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] text-[10px] font-bold uppercase tracking-[0.4em] group-hover:bg-[hsl(var(--primary))] transition-all duration-500 text-center rounded-sm flex items-center justify-center gap-2">
               <span>Review Store Orders</span>
+              <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+            </div>
+          </Link>
+
+          <Link
+            to="/admin/support"
+            className="group relative border border-[hsl(var(--border))] rounded-3xl p-10 bg-[hsl(var(--card))] hover:shadow-xl hover:-translate-y-2 transition-all duration-500 overflow-hidden flex flex-col justify-between min-h-[300px]"
+          >
+            {/* Visual background lines */}
+            <div className="absolute top-0 right-0 w-40 h-40 bg-[hsl(var(--muted))] rounded-full blur-3xl opacity-50 group-hover:opacity-100 transition-opacity" />
+
+            <div className="relative z-10 flex justify-between items-start">
+              <div className="space-y-3">
+                <span className="text-[9px] font-bold uppercase tracking-[0.3em] text-[hsl(var(--primary))]">
+                  Customer Care
+                </span>
+                <h3 className="font-serif text-3xl font-bold text-[hsl(var(--foreground))] group-hover:italic transition-all duration-300">
+                  Support Inbox
+                </h3>
+                <p className="text-[hsl(var(--muted-foreground))] text-sm leading-relaxed max-w-sm">
+                  Reply to wallet-authenticated conversations, review linked orders, and manage ticket status.
+                </p>
+              </div>
+              <MessageCircle className="w-6 h-6 text-[hsl(var(--muted-foreground))] group-hover:text-[hsl(var(--primary))] transition-colors" />
+            </div>
+
+            <div className="relative z-10 w-full py-4 mt-8 bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] text-[10px] font-bold uppercase tracking-[0.4em] group-hover:bg-[hsl(var(--primary))] transition-all duration-500 text-center rounded-sm flex items-center justify-center gap-2">
+              <span>Open Support Inbox</span>
               <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
             </div>
           </Link>

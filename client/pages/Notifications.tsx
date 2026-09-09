@@ -59,6 +59,10 @@ export default function Notifications() {
       const updated = markAsRead(walletAddress, notification.id);
       setNotifications(updated);
     }
+    if (notification.kind === "support") {
+      navigate(`/support?conversation=${encodeURIComponent(notification.conversationId)}`);
+      return;
+    }
     navigate(`/dashboard?order=${encodeURIComponent(notification.orderId)}`);
   };
 
@@ -130,28 +134,49 @@ export default function Notifications() {
                   }`}
                 >
                   <div className="space-y-2 max-w-2xl">
-                    <div className="flex items-center gap-3">
-                      {isUnread && (
-                        <span className="w-2 h-2 rounded-full bg-green-600 inline-block animate-ping absolute left-1" />
-                      )}
-                      <span className={`text-[10px] font-bold uppercase tracking-widest ${notification.kind === "delivery" ? "text-green-600" : "text-black"}`}>
-                        {notification.kind === "delivery" ? "Delivery Dispatch" : "Production Update"}
-                      </span>
-                      <span className="text-[10px] font-mono text-gray-400 tracking-wider">Order: {notification.orderId}</span>
-                    </div>
+                    {notification.kind === "support" ? (
+                      <>
+                        <div className="flex items-center gap-3">
+                          {isUnread && (
+                            <span className="w-2 h-2 rounded-full bg-green-600 inline-block animate-ping absolute left-1" />
+                          )}
+                          <span className="text-[10px] font-bold uppercase tracking-widest text-black">
+                            Support Reply
+                          </span>
+                        </div>
 
-                    <h3 className="font-serif text-2xl text-black group-hover:text-green-600 transition-colors flex items-baseline gap-2">
-                      {notification.itemName}
-                      <span className="text-sm font-light italic text-gray-400 font-serif lowercase">
-                        is now {notification.status}
-                      </span>
-                    </h3>
+                        <h3 className="font-serif text-2xl text-black group-hover:text-green-600 transition-colors">
+                          New message from support
+                        </h3>
 
-                    <p className="text-sm text-gray-500 font-light leading-relaxed">
-                      {notification.kind === "delivery" 
-                        ? `Great news! Your custom ${notification.itemName} has been processed under status "${notification.status}" and is heading to your designated address.`
-                        : `Your creation "${notification.itemName}" has completed its status check and is verified as "${notification.status}" by the kitchen.`}
-                    </p>
+                        <p className="text-sm text-gray-500 font-light leading-relaxed">{notification.preview}</p>
+                      </>
+                    ) : (
+                      <>
+                        <div className="flex items-center gap-3">
+                          {isUnread && (
+                            <span className="w-2 h-2 rounded-full bg-green-600 inline-block animate-ping absolute left-1" />
+                          )}
+                          <span className={`text-[10px] font-bold uppercase tracking-widest ${notification.kind === "delivery" ? "text-green-600" : "text-black"}`}>
+                            {notification.kind === "delivery" ? "Delivery Dispatch" : "Production Update"}
+                          </span>
+                          <span className="text-[10px] font-mono text-gray-400 tracking-wider">Order: {notification.orderId}</span>
+                        </div>
+
+                        <h3 className="font-serif text-2xl text-black group-hover:text-green-600 transition-colors flex items-baseline gap-2">
+                          {notification.itemName}
+                          <span className="text-sm font-light italic text-gray-400 font-serif lowercase">
+                            is now {notification.status}
+                          </span>
+                        </h3>
+
+                        <p className="text-sm text-gray-500 font-light leading-relaxed">
+                          {notification.kind === "delivery"
+                            ? `Great news! Your custom ${notification.itemName} has been processed under status "${notification.status}" and is heading to your designated address.`
+                            : `Your creation "${notification.itemName}" has completed its status check and is verified as "${notification.status}" by the kitchen.`}
+                        </p>
+                      </>
+                    )}
                   </div>
 
                   <div className="text-left md:text-right flex flex-row md:flex-col justify-between md:justify-center items-center md:items-end gap-2 shrink-0">
