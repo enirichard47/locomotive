@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { toast } from "sonner";
 import AdminHeader from "@/components/AdminHeader";
 import Footer from "@/components/Footer";
 import ConnectWallet from "@/components/ConnectWallet";
@@ -11,7 +12,7 @@ import {
   updateAdminCollection,
 } from "../../lib/storefront";
 import type { CollectionFeaturedItem, CollectionItem } from "../../lib/storefront";
-import { Plus, Trash2, Edit2, Tag, Sparkles, Layers3, ArrowLeft, Image as ImageIcon } from "lucide-react";
+import { Plus, Trash2, Edit2, Tag, Sparkles, Layers3, ArrowLeft, Image as ImageIcon, RefreshCw, Loader2 } from "lucide-react";
 
 type FeaturedItemDraft = {
   id: string;
@@ -232,8 +233,10 @@ export default function AdminCollections() {
   const { isConnected, isAdmin } = useWallet();
   const [collections, setCollections] = useState<CollectionItem[]>([]);
   const [isLoadingCollections, setIsLoadingCollections] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
+  const [isSavingCollection, setIsSavingCollection] = useState(false);
   const createImageInputRef = useRef<HTMLInputElement | null>(null);
   const editImageInputRef = useRef<HTMLInputElement | null>(null);
   const [formFeaturedItems, setFormFeaturedItems] = useState<FeaturedItemDraft[]>([]);
@@ -311,7 +314,7 @@ export default function AdminCollections() {
       const url = await uploadFileToServer(file);
       setter((current) => current.map((item) => (item.id === id ? { ...item, image: url } : item)));
     } catch (error) {
-      alert(error instanceof Error ? error.message : "Failed to upload featured item image.");
+      toast.error(error instanceof Error ? error.message : "Failed to upload featured item image.");
     }
   };
 
@@ -327,11 +330,12 @@ export default function AdminCollections() {
 
   const refreshData = async () => {
     setIsLoadingCollections(true);
+    setLoadError(null);
     try {
       const nextCollections = await getAllCollections();
       setCollections(nextCollections);
     } catch (error) {
-      alert(error instanceof Error ? error.message : "Failed to load collections.");
+      setLoadError(error instanceof Error ? error.message : "Failed to load collections.");
       setCollections([]);
     } finally {
       setIsLoadingCollections(false);
@@ -344,14 +348,17 @@ export default function AdminCollections() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (isSavingCollection) {
+      return;
+    }
     if (!formData.name.trim() || !formData.description.trim() || !formData.path.trim()) {
-      alert("Name, description, and slug are required.");
+      toast.error("Name, description, and slug are required.");
       return;
     }
 
     const parsedBasePrice = Number(formData.basePrice);
     if (!Number.isFinite(parsedBasePrice) || parsedBasePrice <= 0) {
-      alert("Please enter a valid sale price greater than $0.");
+      toast.error("Please enter a valid sale price greater than $0.");
       return;
     }
 
@@ -362,10 +369,11 @@ export default function AdminCollections() {
     );
 
     if (normalizedFeaturedItems.error) {
-      alert(normalizedFeaturedItems.error);
+      toast.error(normalizedFeaturedItems.error);
       return;
     }
 
+    setIsSavingCollection(true);
     try {
       await addAdminCollection({
         name: formData.name.trim(),
@@ -389,7 +397,9 @@ export default function AdminCollections() {
       setShowForm(false);
       await refreshData();
     } catch (error) {
-      alert(error instanceof Error ? error.message : "Failed to create collection.");
+      toast.error(error instanceof Error ? error.message : "Failed to create collection.");
+    } finally {
+      setIsSavingCollection(false);
     }
   };
 
@@ -402,7 +412,7 @@ export default function AdminCollections() {
       const url = await uploadFileToServer(file);
       setFormData((prev) => ({ ...prev, image: url }));
     } catch (error) {
-      alert(error instanceof Error ? error.message : "Failed to upload image.");
+      toast.error(error instanceof Error ? error.message : "Failed to upload image.");
     }
   };
 
@@ -415,7 +425,7 @@ export default function AdminCollections() {
       const url = await uploadFileToServer(file);
       setEditData((prev) => ({ ...prev, image: url }));
     } catch (error) {
-      alert(error instanceof Error ? error.message : "Failed to upload image.");
+      toast.error(error instanceof Error ? error.message : "Failed to upload image.");
     }
   };
 
@@ -438,15 +448,15 @@ export default function AdminCollections() {
 
   const handleEditSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!editingId) return;
+    if (!editingId || isSavingCollection) return;
     if (!editData.name.trim() || !editData.description.trim() || !editData.path.trim()) {
-      alert("Name, description, and slug are required.");
+      toast.error("Name, description, and slug are required.");
       return;
     }
 
     const parsedBasePrice = Number(editData.basePrice);
     if (!Number.isFinite(parsedBasePrice) || parsedBasePrice <= 0) {
-      alert("Please enter a valid sale price greater than $0.");
+      toast.error("Please enter a valid sale price greater than $0.");
       return;
     }
 
@@ -457,10 +467,11 @@ export default function AdminCollections() {
     );
 
     if (normalizedFeaturedItems.error) {
-      alert(normalizedFeaturedItems.error);
+      toast.error(normalizedFeaturedItems.error);
       return;
     }
 
+    setIsSavingCollection(true);
     try {
       await updateAdminCollection(editingId, {
         name: editData.name.trim(),
@@ -476,7 +487,9 @@ export default function AdminCollections() {
       setEditFeaturedItems([]);
       await refreshData();
     } catch (error) {
-      alert(error instanceof Error ? error.message : "Failed to update collection.");
+      toast.error(error instanceof Error ? error.message : "Failed to update collection.");
+    } finally {
+      setIsSavingCollection(false);
     }
   };
 
@@ -488,7 +501,7 @@ export default function AdminCollections() {
       if (editingId === id) setEditFeaturedItems([]);
       await refreshData();
     } catch (error) {
-      alert(error instanceof Error ? error.message : "Failed to delete collection.");
+      toast.error(error instanceof Error ? error.message : "Failed to delete collection.");
     }
   };
 
@@ -567,6 +580,20 @@ export default function AdminCollections() {
         {isLoadingCollections && (
           <div className="border border-[hsl(var(--border))] p-8 text-center text-xs uppercase tracking-widest font-bold text-[hsl(var(--muted-foreground))]">
             Fetching Lookbooks...
+          </div>
+        )}
+
+        {!isLoadingCollections && loadError && (
+          <div className="border border-red-200 bg-red-50 dark:bg-red-950/20 dark:border-red-900 p-8 text-center space-y-4">
+            <p className="text-xs uppercase tracking-widest font-bold text-red-700 dark:text-red-400">{loadError}</p>
+            <button
+              type="button"
+              onClick={() => void refreshData()}
+              className="inline-flex items-center gap-2 px-6 py-3 border border-red-300 dark:border-red-800 text-red-700 dark:text-red-400 text-[10px] font-bold uppercase tracking-[0.3em] hover:bg-red-100 dark:hover:bg-red-950/40 transition-colors"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              Reload
+            </button>
           </div>
         )}
 
@@ -681,9 +708,11 @@ export default function AdminCollections() {
                 <div className="flex gap-4 pt-4 border-t border-[hsl(var(--border))]">
                   <button
                     type="submit"
-                    className="flex-1 px-8 py-4 bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] text-[11px] font-bold uppercase tracking-[0.3em] hover:bg-[hsl(var(--primary))] transition-all duration-500 shadow"
+                    disabled={isSavingCollection}
+                    className="flex-1 px-8 py-4 bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] text-[11px] font-bold uppercase tracking-[0.3em] hover:bg-[hsl(var(--primary))] transition-all duration-500 shadow disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                   >
-                    Publish Lookbook
+                    {isSavingCollection && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                    {isSavingCollection ? "Publishing..." : "Publish Lookbook"}
                   </button>
                   <button
                     type="button"
@@ -738,17 +767,22 @@ export default function AdminCollections() {
             </p>
           </div>
 
-          <div className="grid lg:grid-cols-2 gap-8">
-            {collections.length === 0 ? (
-              <div className="lg:col-span-2 border border-[hsl(var(--border))] py-20 text-center space-y-4">
-                <Tag className="w-8 h-8 text-[hsl(var(--muted-foreground))] mx-auto opacity-50" />
-                <p className="text-xs uppercase tracking-widest font-bold text-[hsl(var(--muted-foreground))]">No active lookbooks</p>
-              </div>
-            ) : (
-              collections.map((collection) => (
+          {collections.length === 0 ? (
+            <div className="border border-[hsl(var(--border))] py-20 text-center space-y-4">
+              <Tag className="w-8 h-8 text-[hsl(var(--muted-foreground))] mx-auto opacity-50" />
+              <p className="text-xs uppercase tracking-widest font-bold text-[hsl(var(--muted-foreground))]">No active lookbooks</p>
+            </div>
+          ) : (
+            // Multi-column flow instead of a 2-col grid: a grid row's height
+            // always matches its tallest cell, so opening one card's edit
+            // form (which only that card grows into) forced its unrelated
+            // row-mate to stretch/gap in sympathy. Columns let each card's
+            // height come purely from its own content.
+            <div className="lg:columns-2 gap-8">
+              {collections.map((collection) => (
                 <div
                   key={collection.id}
-                  className="border border-[hsl(var(--border))] p-8 hover:shadow-md hover:border-[hsl(var(--border))] transition-all duration-500 bg-[hsl(var(--card))] flex flex-col justify-between"
+                  className="break-inside-avoid mb-8 border border-[hsl(var(--border))] p-8 hover:shadow-md hover:border-[hsl(var(--border))] transition-all duration-500 bg-[hsl(var(--card))] flex flex-col justify-between"
                 >
                   <div className="space-y-6">
                     <div className="flex justify-between items-start gap-4">
@@ -931,8 +965,13 @@ export default function AdminCollections() {
                       />
 
                       <div className="flex gap-2 pt-2">
-                        <button type="submit" className="px-6 py-2.5 bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-[hsl(var(--primary))] transition-all duration-300">
-                          Save Lookbook
+                        <button
+                          type="submit"
+                          disabled={isSavingCollection}
+                          className="px-6 py-2.5 bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-[hsl(var(--primary))] transition-all duration-300 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                        >
+                          {isSavingCollection && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                          {isSavingCollection ? "Saving..." : "Save Lookbook"}
                         </button>
                         <button
                           type="button"
@@ -948,9 +987,9 @@ export default function AdminCollections() {
                     </form>
                   )}
                 </div>
-              ))
-            )}
-          </div>
+              ))}
+            </div>
+          )}
         </section>
       </main>
 

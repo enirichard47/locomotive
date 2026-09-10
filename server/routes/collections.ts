@@ -59,13 +59,40 @@ const defaultCollectionsSeed = [
 const isMissingTableError = (error: { code?: string; message?: string } | null) =>
   Boolean(error && (error.code === "PGRST205" || /Could not find the table/i.test(error.message || "")));
 
+// The seed only ever needs to run once per table lifetime — re-running it as
+// an upsert on every GET was writing to the DB on every single storefront
+// page load. Once it succeeds, skip it for the rest of this process.
+let defaultCollectionsSeeded = false;
+
 const ensureDefaultCollections = async () => {
+  if (defaultCollectionsSeeded) {
+    return null;
+  }
+
   const { error } = await supabaseServer.from("collections").upsert(defaultCollectionsSeed, {
     onConflict: "slug",
     ignoreDuplicates: true,
   });
 
+  if (!error) {
+    defaultCollectionsSeeded = true;
+  }
+
   return error;
+};
+
+// Short-lived in-memory cache for the read-heavy collections endpoints.
+// Collections/products change only when an admin edits them, so a short TTL
+// (cleared immediately on any write below) cuts repeated DB round trips from
+// every storefront visit without risking stale admin edits.
+const COLLECTIONS_CACHE_TTL_MS = 60_000;
+type CacheEntry<T> = { data: T; expiresAt: number };
+let collectionsListCache: CacheEntry<unknown> | null = null;
+const collectionBySlugCache = new Map<string, CacheEntry<unknown>>();
+
+const invalidateCollectionsCache = () => {
+  collectionsListCache = null;
+  collectionBySlugCache.clear();
 };
 
 const normalizePath = (value: string) => {
@@ -234,6 +261,11 @@ const getDefaultCollectionByPath = (path: string) => {
 };
 
 export const handleGetCollections: RequestHandler = async (_req, res) => {
+  const now = Date.now();
+  if (collectionsListCache && collectionsListCache.expiresAt > now) {
+    return res.status(200).json(collectionsListCache.data);
+  }
+
   const seedError = await ensureDefaultCollections();
   if (seedError && !isMissingTableError(seedError)) {
     return res.status(500).json({ error: seedError.message });
@@ -268,9 +300,13 @@ export const handleGetCollections: RequestHandler = async (_req, res) => {
     collections.map((item) => item.id),
   );
 
-  return res.status(200).json({
+  const responseBody = {
     collections: attachFeaturedItems(collections, missingTable ? new Map<string, CollectionFeaturedItem[]>() : featuredItemsByCollectionId),
-  });
+  };
+
+  collectionsListCache = { data: responseBody, expiresAt: now + COLLECTIONS_CACHE_TTL_MS };
+
+  return res.status(200).json(responseBody);
 };
 
 export const handleGetCollectionBySlug: RequestHandler = async (req, res) => {
@@ -278,6 +314,12 @@ export const handleGetCollectionBySlug: RequestHandler = async (req, res) => {
   const slug = Array.isArray(slugParam) ? slugParam[0] : slugParam;
   if (!slug) {
     return res.status(400).json({ error: "slug is required" });
+  }
+
+  const now = Date.now();
+  const cached = collectionBySlugCache.get(slug);
+  if (cached && cached.expiresAt > now) {
+    return res.status(200).json(cached.data);
   }
 
   const path = normalizePath(slug);
@@ -310,9 +352,13 @@ export const handleGetCollectionBySlug: RequestHandler = async (req, res) => {
   const { featuredItemsByCollectionId, missingTable } = await loadFeaturedItemsByCollectionIds([collection.id]);
   const featuredItems = missingTable ? [] : featuredItemsByCollectionId.get(collection.id) || [];
 
-  return res.status(200).json({
+  const responseBody = {
     collection: attachFeaturedItemsToCollection(collection, featuredItems),
-  });
+  };
+
+  collectionBySlugCache.set(slug, { data: responseBody, expiresAt: now + COLLECTIONS_CACHE_TTL_MS });
+
+  return res.status(200).json(responseBody);
 };
 
 export const handleCreateCollection: RequestHandler = async (req, res) => {
@@ -373,6 +419,8 @@ export const handleCreateCollection: RequestHandler = async (req, res) => {
 
   const { featuredItemsByCollectionId, missingTable } = await loadFeaturedItemsByCollectionIds([(data as CollectionRow).id]);
   const nextFeaturedItems = missingTable ? [] : featuredItemsByCollectionId.get((data as CollectionRow).id) || [];
+
+  invalidateCollectionsCache();
 
   return res.status(201).json({
     collection: attachFeaturedItemsToCollection(data as CollectionRow, nextFeaturedItems),
@@ -447,6 +495,8 @@ export const handleUpdateCollection: RequestHandler = async (req, res) => {
   const { featuredItemsByCollectionId, missingTable } = await loadFeaturedItemsByCollectionIds([id]);
   const nextFeaturedItems = missingTable ? [] : featuredItemsByCollectionId.get(id) || [];
 
+  invalidateCollectionsCache();
+
   return res.status(200).json({
     collection: attachFeaturedItemsToCollection(data as CollectionRow, nextFeaturedItems),
   });
@@ -469,6 +519,8 @@ export const handleDeleteCollection: RequestHandler = async (req, res) => {
   if (error) {
     return res.status(500).json({ error: error.message });
   }
+
+  invalidateCollectionsCache();
 
   return res.status(200).json({ success: true });
 };

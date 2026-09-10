@@ -98,7 +98,10 @@ export interface SupportTicketResponse {
  */
 
 export type SupportConversationStatus = "open" | "pending" | "resolved";
-export type SupportSenderType = "customer" | "admin";
+// "system" is a server-generated automated message (e.g. the "a support
+// person will be with you shortly" greeting) — never sent by a real customer
+// or admin.
+export type SupportSenderType = "customer" | "admin" | "system";
 
 export const SUPPORT_MESSAGE_MAX_LENGTH = 4000;
 export const SUPPORT_ATTACHMENT_MAX_SIZE_BYTES = 5 * 1024 * 1024;

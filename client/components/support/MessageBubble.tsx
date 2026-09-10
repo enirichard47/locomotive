@@ -38,6 +38,21 @@ export default function MessageBubble({ message, viewerType = "customer" }: Mess
     };
   }, [lightboxUrl]);
 
+  if (message.senderType === "system") {
+    return (
+      <div className="flex justify-center my-3">
+        <div className="max-w-[85%] text-center">
+          <span className="block text-[9px] font-bold uppercase tracking-widest text-[hsl(var(--muted-foreground))]/70 mb-1">
+            Automated
+          </span>
+          <p className="text-xs text-[hsl(var(--muted-foreground))] italic whitespace-pre-wrap break-words">
+            {message.message}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   const handleOpenAttachment = async () => {
     if (isLoadingImage) {
       return;

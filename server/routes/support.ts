@@ -21,6 +21,10 @@ const SUPPORT_ATTACHMENT_MAX_SIZE_BYTES = 5 * 1024 * 1024;
 const SUPPORT_ATTACHMENT_ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 const ATTACHMENT_BUCKET = "support-attachments";
 const ATTACHMENT_SIGNED_URL_TTL_SECONDS = 10 * 60;
+// Instant automated reply sent once, right when a customer starts a new
+// conversation — sender_type "system", never a real admin. Distinct from a
+// real reply everywhere it's rendered (see MessageBubble.tsx).
+const AUTO_REPLY_MESSAGE = "Thanks for reaching out to Locomotive Support! A member of our team will get back to you shortly.";
 
 const isMissingTableError = (error: { code?: string; message?: string } | null) =>
   Boolean(error && (error.code === "PGRST205" || /Could not find the table/i.test(error.message || "")));
@@ -190,7 +194,7 @@ const attachLastMessages = async (conversations: SupportConversation[]) => {
  */
 const attachUnreadCounts = async (
   conversations: SupportConversation[],
-  unreadSenderType: SupportSenderType,
+  unreadSenderTypes: SupportSenderType[],
   conversationIds: string[],
 ) => {
   if (conversationIds.length === 0) {
@@ -201,7 +205,7 @@ const attachUnreadCounts = async (
     .from("support_messages")
     .select("conversation_id")
     .in("conversation_id", conversationIds)
-    .eq("sender_type", unreadSenderType)
+    .in("sender_type", unreadSenderTypes)
     .is("read_at", null);
 
   if (error || !unreadRows) {
@@ -476,7 +480,7 @@ export const handleListSupportConversations: RequestHandler = async (req, res) =
   const hasMore = rows.length > pageSize;
   const conversations = rows.slice(0, pageSize).map((row) => toConversation(row as ConversationRow));
   await attachLastMessages(conversations);
-  await attachUnreadCounts(conversations, "admin", conversations.map((c) => c.id));
+  await attachUnreadCounts(conversations, ["admin", "system"], conversations.map((c) => c.id));
 
   return res.status(200).json({ conversations, hasMore });
 };
@@ -554,9 +558,27 @@ export const handleCreateSupportConversation: RequestHandler = async (req, res) 
       return res.status(500).json({ error: messageError.message });
     }
 
-    await touchConversation(conversation.id);
     await broadcastNewMessage(conversation.id, sessionWallet, toMessage(insertedMessage as MessageRow));
   }
+
+  const { data: autoReply, error: autoReplyError } = await supabaseServer
+    .from("support_messages")
+    .insert({
+      conversation_id: conversation.id,
+      sender_type: "system",
+      sender_wallet: null,
+      message: AUTO_REPLY_MESSAGE,
+    })
+    .select(MESSAGE_COLUMNS)
+    .single();
+
+  if (!autoReplyError) {
+    await broadcastNewMessage(conversation.id, sessionWallet, toMessage(autoReply as MessageRow));
+  } else {
+    console.warn("Failed to send support auto-reply", { error: autoReplyError.message });
+  }
+
+  await touchConversation(conversation.id);
 
   return res.status(201).json({ conversation: toConversation(conversation as ConversationRow) });
 };
@@ -757,10 +779,11 @@ export const handleMarkSupportMessageRead: RequestHandler = async (req, res) => 
     return res.status(403).json({ error: "Cannot modify another wallet's conversation" });
   }
 
-  // Customers mark admin replies as read; admins mark customer messages as read.
+  // Customers mark admin replies (and the automated greeting) as read;
+  // admins mark customer messages as read.
   const canMarkRead = isAdmin
     ? existingMessage.sender_type === "customer"
-    : existingMessage.sender_type === "admin";
+    : existingMessage.sender_type === "admin" || existingMessage.sender_type === "system";
 
   if (canMarkRead && !existingMessage.read_at) {
     const { error } = await supabaseServer
@@ -882,7 +905,7 @@ export const handleAdminListSupportConversations: RequestHandler = async (req, r
   const hasMore = rows.length > pageSize;
   const conversations = rows.slice(0, pageSize).map((row) => toConversation(row as ConversationRow));
   await attachLastMessages(conversations);
-  await attachUnreadCounts(conversations, "customer", conversations.map((c) => c.id));
+  await attachUnreadCounts(conversations, ["customer"], conversations.map((c) => c.id));
 
   return res.status(200).json({ conversations, hasMore });
 };

@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
+import { toast } from "sonner";
 import { ArrowRight, Zap, AlertCircle, ShoppingBag, Palette } from "lucide-react";
 import Header from "@/components/Header";
 import { useWallet } from "@/contexts/WalletContext";
@@ -174,7 +175,7 @@ export default function CustomMade() {
 
   const generateMockup = async (opts?: { silent?: boolean }) => {
     if (!isConnected) {
-      if (!opts?.silent) alert("Please connect your wallet to generate mockups");
+      if (!opts?.silent) toast.error("Please connect your wallet to generate mockups");
       return;
     }
 
@@ -258,7 +259,7 @@ export default function CustomMade() {
 
   const handleUnlockDesignAccess = async () => {
     if (!isConnected) {
-      alert("Please connect your wallet to continue");
+      toast.error("Please connect your wallet to continue");
       return;
     }
 
@@ -453,7 +454,7 @@ export default function CustomMade() {
 
   const handleCheckout = () => {
     if (!isConnected) {
-      alert("Please connect your wallet to proceed to checkout");
+      toast.error("Please connect your wallet to proceed to checkout");
       return;
     }
 

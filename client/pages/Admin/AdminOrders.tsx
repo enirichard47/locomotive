@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { toast } from "sonner";
 import AdminHeader from "@/components/AdminHeader";
 import Footer from "@/components/Footer";
 import ConnectWallet from "@/components/ConnectWallet";
 import { useWallet } from "@/contexts/WalletContext";
 import { clearAllOrders, getOrders, updateOrderStatus, resendRedspeedPickup } from "../../lib/storefront";
 import type { OrderStatus, StoreOrder } from "../../lib/storefront";
-import { Download, Package, CreditCard, Calendar as CalendarIcon, ChevronDown, AlertTriangle, ArrowLeft, Search } from "lucide-react";
+import { Download, Package, CreditCard, Calendar as CalendarIcon, ChevronDown, AlertTriangle, ArrowLeft, Search, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -120,6 +121,7 @@ export default function AdminOrders() {
   const currentYear = new Date().getFullYear();
   const [orders, setOrders] = useState<StoreOrder[]>([]);
   const [isLoadingOrders, setIsLoadingOrders] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [customStartDate, setCustomStartDate] = useState<Date | undefined>(undefined);
   const [customEndDate, setCustomEndDate] = useState<Date | undefined>(undefined);
@@ -136,11 +138,12 @@ export default function AdminOrders() {
 
   const refreshOrders = async () => {
     setIsLoadingOrders(true);
+    setLoadError(null);
     try {
       const nextOrders = await getOrders();
       setOrders(nextOrders);
     } catch (error) {
-      alert(error instanceof Error ? error.message : "Failed to load orders.");
+      setLoadError(error instanceof Error ? error.message : "Failed to load orders.");
       setOrders([]);
     } finally {
       setIsLoadingOrders(false);
@@ -214,13 +217,13 @@ export default function AdminOrders() {
       setOverrideEnabledByOrder((prev) => ({ ...prev, [orderId]: false }));
       await refreshOrders();
     } catch (error) {
-      alert(error instanceof Error ? error.message : "Failed to update order status.");
+      toast.error(error instanceof Error ? error.message : "Failed to update order status.");
     }
   };
 
   const handleExportCsv = () => {
     if (ordersByTimePeriod.length === 0) {
-      alert("No orders to export.");
+      toast.error("No orders to export.");
       return;
     }
 
@@ -298,7 +301,7 @@ export default function AdminOrders() {
       setExpandedOrderId(null);
       await refreshOrders();
     } catch (error) {
-      alert(error instanceof Error ? error.message : "Failed to clear all orders.");
+      toast.error(error instanceof Error ? error.message : "Failed to clear all orders.");
     } finally {
       setIsClearingOrders(false);
     }
@@ -310,9 +313,9 @@ export default function AdminOrders() {
       setIsResendingByOrder((p) => ({ ...p, [orderId]: true }));
       await resendRedspeedPickup(orderId);
       await refreshOrders();
-      alert("Resend attempted — order updated.");
+      toast.success("Resend attempted — order updated.");
     } catch (error) {
-      alert(error instanceof Error ? error.message : "Failed to resend pickup");
+      toast.error(error instanceof Error ? error.message : "Failed to resend pickup");
     } finally {
       setIsResendingByOrder((p) => ({ ...p, [orderId]: false }));
     }
@@ -400,6 +403,20 @@ export default function AdminOrders() {
         {isLoadingOrders && (
           <div className="border border-[hsl(var(--border))] p-8 text-center text-xs uppercase tracking-widest font-bold text-[hsl(var(--muted-foreground))]">
             Fetching order records...
+          </div>
+        )}
+
+        {!isLoadingOrders && loadError && (
+          <div className="border border-red-200 bg-red-50 dark:bg-red-950/20 dark:border-red-900 p-8 text-center space-y-4">
+            <p className="text-xs uppercase tracking-widest font-bold text-red-700 dark:text-red-400">{loadError}</p>
+            <button
+              type="button"
+              onClick={() => void refreshOrders()}
+              className="inline-flex items-center gap-2 px-6 py-3 border border-red-300 dark:border-red-800 text-red-700 dark:text-red-400 text-[10px] font-bold uppercase tracking-[0.3em] hover:bg-red-100 dark:hover:bg-red-950/40 transition-colors"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              Reload
+            </button>
           </div>
         )}
 

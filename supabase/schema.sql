@@ -64,6 +64,13 @@ begin
   end if;
 end $$;
 
+-- "system" sender type for automated messages (e.g. the instant "a support
+-- person will be with you shortly" greeting). Must run as a bare top-level
+-- statement — ALTER TYPE ... ADD VALUE cannot run inside a DO block/function
+-- body (it errors on the implicit subtransaction), so it can't join the enum
+-- creation block above. IF NOT EXISTS makes it safe to re-run this script.
+alter type public.support_sender_type add value if not exists 'system';
+
 -- ----------
 -- Utility trigger
 -- ----------
@@ -282,6 +289,10 @@ create index if not exists idx_support_conversations_status on public.support_co
 create index if not exists idx_support_conversations_created_at on public.support_conversations(created_at desc);
 create index if not exists idx_support_messages_conversation_id on public.support_messages(conversation_id);
 create index if not exists idx_support_messages_created_at on public.support_messages(created_at desc);
+-- Composite index so the conversation-list "last message" preview query
+-- (WHERE conversation_id IN (...) ORDER BY created_at DESC) can be satisfied
+-- per-conversation from the index instead of sorting a broad row set.
+create index if not exists idx_support_messages_conversation_created on public.support_messages(conversation_id, created_at desc);
 
 -- ----------
 -- updated_at triggers

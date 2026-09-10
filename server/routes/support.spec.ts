@@ -29,6 +29,21 @@ vi.mock("../supabase", () => {
       };
     });
 
+  // Real Postgres inserts always get distinct created_at values in practice —
+  // each Supabase REST call is its own transaction, separated by real network
+  // round-trip time. This mock has no such delay (e.g. the customer message
+  // and the auto-reply, inserted back-to-back within one request handler),
+  // so plain `new Date().toISOString()` (ms precision) risks identical
+  // timestamps and ambiguous ordering in "order by created_at" queries.
+  // Force strictly increasing values instead.
+  let lastTimestampMs = 0;
+  const nextTimestamp = () => {
+    let ms = Date.now();
+    if (ms <= lastTimestampMs) ms = lastTimestampMs + 1;
+    lastTimestampMs = ms;
+    return new Date(ms).toISOString();
+  };
+
   class Builder {
     private filters: Array<(r: Row) => boolean> = [];
     private orMatchers: Array<(r: Row) => boolean> | null = null;
@@ -114,8 +129,8 @@ vi.mock("../supabase", () => {
       if (this.mode === "insert") {
         const inserted = this.insertRows.map((r) => ({
           id: crypto.randomUUID(),
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
+          created_at: nextTimestamp(),
+          updated_at: nextTimestamp(),
           read_at: null,
           ...r,
         }));
@@ -322,11 +337,14 @@ describe("support chat: messages and status", () => {
 
     const customerView = await api(`/api/support/conversations/${conversationId}/messages`, cookieA);
     expect(customerView.status).toBe(200);
-    expect(customerView.body.messages).toHaveLength(1);
+    // The customer's own message, plus the automated "someone will be with
+    // you shortly" reply sent right after conversation creation.
+    expect(customerView.body.messages).toHaveLength(2);
     expect(customerView.body.messages[0]).toMatchObject({
       senderType: "customer",
       message: "Where is my package?",
     });
+    expect(customerView.body.messages[1].senderType).toBe("system");
 
     const reply = await api(`/api/admin/support/conversations/${conversationId}/messages`, cookieAdmin, {
       method: "POST",
@@ -336,8 +354,8 @@ describe("support chat: messages and status", () => {
     expect(reply.body.message).toMatchObject({ senderType: "admin", message: "It shipped yesterday!" });
 
     const afterReply = await api(`/api/support/conversations/${conversationId}/messages`, cookieA);
-    expect(afterReply.body.messages).toHaveLength(2);
-    expect(afterReply.body.messages[1].senderType).toBe("admin");
+    expect(afterReply.body.messages).toHaveLength(3);
+    expect(afterReply.body.messages[2].senderType).toBe("admin");
   });
 
   it("rejects messages over the length limit", async () => {

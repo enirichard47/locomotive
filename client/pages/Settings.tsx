@@ -262,6 +262,12 @@ export default function Settings() {
                 <span className="text-[9px] font-bold uppercase tracking-[0.4em] text-gray-400">Section 03</span>
               </div>
 
+              {!Object.values(settings.defaultDeliveryDetails).every((value) => value.trim().length > 0) && (
+                <p className="text-xs font-bold uppercase tracking-widest text-amber-600">
+                  No address saved yet — fill this in and hit Save below.
+                </p>
+              )}
+
               <div className="space-y-8">
                 <div className="flex items-center justify-between gap-8 py-6 border-b border-gray-100 mb-8">
                   <div>

@@ -115,7 +115,7 @@ export default function Support() {
         setMessages(rows);
         setHasMoreMessages(hasMore);
 
-        const unreadAdminMessages = rows.filter((m) => m.senderType === "admin" && !m.readAt);
+        const unreadAdminMessages = rows.filter((m) => (m.senderType === "admin" || m.senderType === "system") && !m.readAt);
         if (unreadAdminMessages.length > 0) {
           void Promise.all(unreadAdminMessages.map((m) => markSupportMessageRead(m.id)))
             .then(() => {

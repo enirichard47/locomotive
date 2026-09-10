@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { toast } from "sonner";
 import { ArrowLeft, Check, Wallet, ArrowRight, ChevronDown } from "lucide-react";
 import { motion } from "framer-motion";
 import Header from "@/components/Header";
@@ -157,6 +158,14 @@ export default function Checkout() {
   }, [collectionName, itemName, itemImage, resolvedItemImage]);
 
   const isDeliveryDetailsComplete = Object.values(deliveryDetails).every(
+    (value) => value.trim().length > 0,
+  );
+  // Same "every field filled in" check, applied to the saved profile instead
+  // of the live form — this codebase never sets defaultDeliveryDetails to a
+  // partial value outside an intentional save, so it's a reliable signal for
+  // "does this wallet actually have a saved address" without needing a
+  // separate persisted flag.
+  const hasSavedAddress = Object.values(userSettings.defaultDeliveryDetails).every(
     (value) => value.trim().length > 0,
   );
   const recipientCityForRedspeed = selectedCityCode.trim();
@@ -394,9 +403,15 @@ export default function Checkout() {
 
     const nextSettings = getUserSettings(walletAddress);
     setUserSettings(nextSettings);
-    setUseSavedAddress(nextSettings.useSavedAddressByDefault);
+    // Don't default into the "Saved Address" tab for a wallet that has never
+    // actually saved one — that preference defaults to true even for a
+    // brand-new user, which used to open on a blank form disguised as saved.
+    const nextHasSavedAddress = Object.values(nextSettings.defaultDeliveryDetails).every(
+      (value) => value.trim().length > 0,
+    );
+    setUseSavedAddress(nextSettings.useSavedAddressByDefault && nextHasSavedAddress);
 
-    if (nextSettings.useSavedAddressByDefault) {
+    if (nextSettings.useSavedAddressByDefault && nextHasSavedAddress) {
       setDeliveryDetails(nextSettings.defaultDeliveryDetails);
       
       // Auto-match city code from saved city name
@@ -414,6 +429,11 @@ export default function Checkout() {
   }, [walletAddress, redspeedCities]);
 
   const applySavedAddress = () => {
+    if (!hasSavedAddress) {
+      toast.error("You don't have a saved address yet. Fill this in and check \"Save as default,\" or add one in Settings.");
+      return;
+    }
+
     setDeliveryDetails(userSettings.defaultDeliveryDetails);
     
     // Auto-match city code
@@ -474,17 +494,17 @@ export default function Checkout() {
   const ensureDeliveryDetails = () => {
     if (isDeliveryDetailsComplete) {
       if (!selectedCityCode) {
-        alert("Please select a RedSpeed city before payment.");
+        toast.error("Please select a RedSpeed city before payment.");
         return false;
       }
       if (selectedTownId === null) {
-        alert("Please select a RedSpeed delivery town before payment.");
+        toast.error("Please select a RedSpeed delivery town before payment.");
         return false;
       }
       return true;
     }
 
-    alert("Please fill in all delivery details before payment.");
+    toast.error("Please fill in all delivery details before payment.");
     return false;
   };
 
@@ -493,7 +513,7 @@ export default function Checkout() {
       return true;
     }
 
-    alert("Connect your wallet to continue with payment.");
+    toast.error("Connect your wallet to continue with payment.");
     return false;
   };
 
@@ -614,7 +634,7 @@ export default function Checkout() {
       shouldResetSubmitting = false;
       window.location.assign(session.checkoutUrl);
     } catch (error) {
-      alert(error instanceof Error ? error.message : "Failed to start payment checkout.");
+      toast.error(error instanceof Error ? error.message : "Failed to start payment checkout.");
     } finally {
       if (shouldResetSubmitting) {
         setIsSubmitting(false);
@@ -806,6 +826,10 @@ export default function Checkout() {
                     <button
                       type="button"
                       onClick={() => {
+                        if (!hasSavedAddress) {
+                          toast.error("You don't have a saved address yet. Fill this in and check \"Save as default,\" or add one in Settings.");
+                          return;
+                        }
                         setUseSavedAddress(true);
                         applySavedAddress();
                       }}

@@ -1,26 +1,19 @@
 import { Link } from "react-router-dom";
-import { Github, Twitter, Disc, ShoppingBag, ArrowRight } from "lucide-react";
 import { useWallet } from "@/contexts/WalletContext";
 
 export default function Footer() {
   const { isConnected, isAdmin } = useWallet();
-  
-  const socialLinks = [
-    { icon: Twitter, href: "#", name: "Twitter" },
-    { icon: Github, href: "#", name: "GitHub" },
-    { icon: Disc, href: "#", name: "Discord" },
-  ];
 
   return (
     <footer className="bg-[hsl(var(--background))] border-t border-[hsl(var(--border))] pt-24 pb-12">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-16 mb-20">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-16 mb-20">
           {/* Brand Info */}
           <div>
             <Link to="/" className="inline-flex items-center gap-3 mb-8 group">
-              <img 
-                src="/logo.jpg" 
-                alt="Locomotive Logo" 
+              <img
+                src="/logo.jpg"
+                alt="Locomotive Logo"
                 className="h-9 w-auto object-contain rounded-md"
               />
               <span className="font-serif text-3xl tracking-tight text-[hsl(var(--foreground))] group-hover:text-[hsl(var(--primary))] transition-colors">
@@ -30,14 +23,6 @@ export default function Footer() {
             <p className="text-[hsl(var(--muted-foreground))] font-light leading-relaxed mb-8 max-w-xs">
               The manifestation of individual identity through premium silhouettes and artisanal engineering.
             </p>
-            <div className="flex items-center gap-6">
-              {socialLinks.map((link) => (
-                <a key={link.name} href={link.href} className="text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--primary))] transition-colors">
-                  <span className="sr-only">{link.name}</span>
-                  <link.icon className="w-5 h-5" />
-                </a>
-              ))}
-            </div>
           </div>
 
           {/* Platform Links */}
@@ -91,6 +76,23 @@ export default function Footer() {
                     Support
                   </span>
                 )}
+              </li>
+            </ul>
+          </div>
+
+          {/* Social Links */}
+          <div className="footer-second-font">
+            <h4 className="text-xl mb-8">Socials</h4>
+            <ul className="space-y-4">
+              <li>
+                <a
+                  href="#"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sm text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--primary))] transition-colors uppercase tracking-widest"
+                >
+                  Instagram
+                </a>
               </li>
             </ul>
           </div>

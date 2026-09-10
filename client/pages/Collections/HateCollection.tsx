@@ -5,15 +5,10 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { buildCheckoutUrl } from "@/lib/checkout";
 import type { CollectionItem } from "../../lib/storefront";
-import { useRefetchOnFocus } from "@/hooks/use-refetch-on-focus";
 import { useCollectionBySlug } from "@/hooks/use-collections";
 
 export default function HateCollection() {
-  const { data: collection, refetch } = useCollectionBySlug("hate");
-
-  useRefetchOnFocus(() => {
-    void refetch();
-  });
+  const { data: collection } = useCollectionBySlug("hate");
 
   if (!collection) {
     return (

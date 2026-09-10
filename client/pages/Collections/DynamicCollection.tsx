@@ -5,16 +5,11 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { buildCheckoutUrl } from "@/lib/checkout";
 import type { CollectionItem } from "../../lib/storefront";
-import { useRefetchOnFocus } from "@/hooks/use-refetch-on-focus";
 import { useCollectionBySlug } from "@/hooks/use-collections";
 
 export default function DynamicCollection() {
   const { slug } = useParams();
-  const { data: collection, isLoading: isLoadingCollection, refetch } = useCollectionBySlug(slug);
-
-  useRefetchOnFocus(() => {
-    void refetch();
-  });
+  const { data: collection, isLoading: isLoadingCollection } = useCollectionBySlug(slug);
 
   if (isLoadingCollection) {
     return (
