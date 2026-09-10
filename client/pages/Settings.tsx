@@ -502,7 +502,7 @@ export default function Settings() {
                 <button
                   type="button"
                   onClick={handleCopyWallet}
-                  className="inline-flex items-center gap-2 px-6 py-3 border border-gray-300 font-bold uppercase tracking-widest text-[9px] hover:border-black transition-colors bg-white text-black"
+                  className="inline-flex items-center gap-2 px-6 py-3 border border-gray-300 font-bold uppercase tracking-widest text-[9px] hover:border-black transition-colors bg-white text-black dark:bg-[hsl(var(--card))] dark:text-[hsl(var(--foreground))]"
                 >
                   <Copy className="w-3.5 h-3.5" />
                   Copy Wallet
@@ -510,7 +510,7 @@ export default function Settings() {
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="inline-flex items-center gap-2 px-6 py-3 border border-gray-300 font-bold uppercase tracking-widest text-[9px] hover:border-black transition-colors bg-white text-black"
+                  className="inline-flex items-center gap-2 px-6 py-3 border border-gray-300 font-bold uppercase tracking-widest text-[9px] hover:border-black transition-colors bg-white text-black dark:bg-[hsl(var(--card))] dark:text-[hsl(var(--foreground))]"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                   Revert Changes
@@ -518,7 +518,7 @@ export default function Settings() {
                 <button
                   type="button"
                   onClick={handleDisconnectWallet}
-                  className="inline-flex items-center gap-2 px-6 py-3 border border-green-200 hover:border-green-600 text-green-600 font-bold uppercase tracking-widest text-[9px] hover:bg-green-50 transition-colors bg-white"
+                  className="inline-flex items-center gap-2 px-6 py-3 border border-green-200 hover:border-green-600 text-green-600 font-bold uppercase tracking-widest text-[9px] hover:bg-green-50 transition-colors bg-white dark:bg-[hsl(var(--card))]"
                 >
                   <Shield className="w-3.5 h-3.5" />
                   Disconnect Wallet

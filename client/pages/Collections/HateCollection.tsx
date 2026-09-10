@@ -254,7 +254,7 @@ export default function HateCollection() {
               <div className="flex flex-col sm:flex-row gap-8">
                 <Link
                   to="/identity-engineering"
-                  className="px-12 py-5 bg-white text-black font-bold text-xs uppercase tracking-[0.5em] hover:bg-[hsl(var(--primary))] hover:text-white transition-all duration-500"
+                  className="px-12 py-5 bg-white text-black dark:bg-[hsl(var(--card))] dark:text-[hsl(var(--foreground))] font-bold text-xs uppercase tracking-[0.5em] hover:bg-[hsl(var(--primary))] hover:text-white transition-all duration-500"
                 >
                   Custom Design
                 </Link>

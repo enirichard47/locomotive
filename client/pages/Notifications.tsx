@@ -105,7 +105,7 @@ export default function Notifications() {
             <button
               onClick={handleMarkRead}
               disabled={notifications.length === 0 || unreadCount === 0}
-              className="px-6 py-3.5 border border-gray-300 font-bold uppercase tracking-widest text-[9px] hover:border-black transition-all disabled:opacity-30 disabled:hover:border-gray-300 disabled:cursor-not-allowed bg-white text-black"
+              className="px-6 py-3.5 border border-gray-300 font-bold uppercase tracking-widest text-[9px] hover:border-black transition-all disabled:opacity-30 disabled:hover:border-gray-300 disabled:cursor-not-allowed bg-white text-black dark:bg-[hsl(var(--card))] dark:text-[hsl(var(--foreground))]"
             >
               Mark all as read
             </button>

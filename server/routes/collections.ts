@@ -335,6 +335,10 @@ export const handleCreateCollection: RequestHandler = async (req, res) => {
     return res.status(400).json({ error: "name, description, and path are required" });
   }
 
+  if (!Number.isFinite(basePrice) || (basePrice as number) <= 0) {
+    return res.status(400).json({ error: "basePrice must be a number greater than 0" });
+  }
+
   const normalizedPath = normalizePath(path);
   const slug = normalizedPath.replace("/collections/", "");
 
@@ -347,7 +351,7 @@ export const handleCreateCollection: RequestHandler = async (req, res) => {
       slug,
       path: normalizedPath,
       coming_soon: Boolean(comingSoon),
-      base_price: Number(basePrice) || 49.99,
+      base_price: basePrice,
       source: "admin",
     })
     .select("id, slug, name, description, image, path, coming_soon, base_price, source")
@@ -403,7 +407,12 @@ export const handleUpdateCollection: RequestHandler = async (req, res) => {
   if (typeof description === "string") updates.description = description.trim();
   if (typeof image === "string") updates.image = image.trim() || "/locomotive_logo.jpeg";
   if (typeof comingSoon === "boolean") updates.coming_soon = comingSoon;
-  if (typeof basePrice === "number") updates.base_price = basePrice;
+  if (basePrice !== undefined) {
+    if (!Number.isFinite(basePrice) || basePrice <= 0) {
+      return res.status(400).json({ error: "basePrice must be a number greater than 0" });
+    }
+    updates.base_price = basePrice;
+  }
   if (typeof path === "string" && path.trim()) {
     const normalizedPath = normalizePath(path);
     updates.path = normalizedPath;

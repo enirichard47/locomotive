@@ -134,7 +134,13 @@
     font-family: 'Roboto Slab', 'Playfair Display', serif !important;
   }
 
-  .dark :is(.bg-white, .bg-white\/90, .bg-white\/80, .bg-white\/70, .bg-white\/50, .bg-gray-50, .bg-gray-100, .bg-neutral-50, .bg-neutral-100, .bg-slate-50, .bg-slate-100) {
+  /* :not(button):not(a):not([role="button"]) below — this rule is for
+     static panels/cards, not interactive elements. Applying it to buttons
+     unconditionally overrides their background with !important, which (a)
+     makes a button's "box" blend into the page instead of standing out and
+     (b) permanently wins over any non-!important hover:/dark: background
+     class, so a button's hover state can never actually show. */
+  .dark :is(.bg-white, .bg-white\/90, .bg-white\/80, .bg-white\/70, .bg-white\/50, .bg-gray-50, .bg-gray-100, .bg-neutral-50, .bg-neutral-100, .bg-slate-50, .bg-slate-100):not(button):not(a):not([role="button"]) {
     background-color: hsl(var(--card)) !important;
   }
 
@@ -150,7 +156,7 @@
     border-color: hsl(var(--border)) !important;
   }
 
-  .dark :is(.bg-gray-50, .bg-gray-100, .bg-neutral-50, .bg-neutral-100, .bg-slate-50, .bg-slate-100) {
+  .dark :is(.bg-gray-50, .bg-gray-100, .bg-neutral-50, .bg-neutral-100, .bg-slate-50, .bg-slate-100):not(button):not(a):not([role="button"]) {
     background-color: hsl(var(--background)) !important;
   }
 
@@ -158,10 +164,10 @@
      above (e.g. bg-gray-50/30, bg-gray-50/60 used on admin support pages) —
      matched via substring so any future opacity fraction is covered too,
      without needing a new rule added here every time one shows up. */
-  .dark [class*="bg-gray-50/"],
-  .dark [class*="bg-gray-100/"],
-  .dark [class*="bg-neutral-50/"],
-  .dark [class*="bg-neutral-100/"] {
+  .dark [class*="bg-gray-50/"]:not(button):not(a):not([role="button"]),
+  .dark [class*="bg-gray-100/"]:not(button):not(a):not([role="button"]),
+  .dark [class*="bg-neutral-50/"]:not(button):not(a):not([role="button"]),
+  .dark [class*="bg-neutral-100/"]:not(button):not(a):not([role="button"]) {
     background-color: hsl(var(--card)) !important;
   }
 
@@ -230,26 +236,14 @@
     border-color: #e5e7eb !important;
   }
 
-  /* Ensure elements using Tailwind white/near-white utilities match site background in light mode */
-  :root:not(.dark) :is(.bg-white, .bg-white\/90, .bg-white\/80, .bg-white\/70, .bg-white\/50, .bg-gray-50, .bg-gray-100, .bg-neutral-50, .bg-neutral-100, .bg-slate-50, .bg-slate-100) {
+  /* Ensure elements using Tailwind white/near-white utilities match site
+     background in light mode. Excludes buttons/links — see the matching
+     .dark rule above for why: applying this to interactive elements makes
+     their box invisible against the page and permanently blocks their
+     hover background (since !important always beats a plain hover: class,
+     regardless of when the hover actually triggers). */
+  :root:not(.dark) :is(.bg-white, .bg-white\/90, .bg-white\/80, .bg-white\/70, .bg-white\/50, .bg-gray-50, .bg-gray-100, .bg-neutral-50, .bg-neutral-100, .bg-slate-50, .bg-slate-100):not(button):not(a):not([role="button"]) {
     background-color: hsl(var(--background)) !important;
-  }
-
-  /* Replace peach-like button backgrounds with #512da8 in light mode */
-  :root:not(.dark) :is(
-    button.bg-white,
-    a.bg-white,
-    [role="button"].bg-white,
-    button.bg-white\/90,
-    a.bg-white\/90,
-    [role="button"].bg-white\/90,
-    button.bg-gray-50,
-    a.bg-gray-50,
-    [role="button"].bg-gray-50
-  ) {
-    background-color: #512da8 !important;
-    border-color: #512da8 !important;
-    color: #ffffff !important;
   }
 
   /* Helper to keep certain UI panels/cards white in both modes */

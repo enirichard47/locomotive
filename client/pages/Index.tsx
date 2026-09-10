@@ -180,7 +180,7 @@ export default function Index() {
             <div className="pt-10">
               <Link
                 to="/collections/hate"
-                className="inline-flex items-center justify-center px-20 py-6 bg-white text-black font-bold uppercase tracking-[0.5em] text-[11px] hover:bg-[hsl(var(--primary))] hover:text-white transition-all duration-700 rounded-sm shadow-2xl"
+                className="inline-flex items-center justify-center px-20 py-6 bg-white text-black dark:bg-[hsl(var(--card))] dark:text-[hsl(var(--foreground))] font-bold uppercase tracking-[0.5em] text-[11px] hover:bg-[hsl(var(--primary))] hover:text-white transition-all duration-700 rounded-sm shadow-2xl"
               >
                 Shop The Hate Collection
               </Link>
@@ -288,7 +288,7 @@ export default function Index() {
             </p>
             <Link
               to="/collections/hate"
-              className="inline-flex items-center justify-center px-16 py-6 bg-white text-black font-bold uppercase tracking-[0.4em] text-[10px] hover:bg-[hsl(var(--primary))] hover:text-white transition-all duration-500 shadow-2xl"
+              className="inline-flex items-center justify-center px-16 py-6 bg-white text-black dark:bg-[hsl(var(--card))] dark:text-[hsl(var(--foreground))] font-bold uppercase tracking-[0.4em] text-[10px] hover:bg-[hsl(var(--primary))] hover:text-white transition-all duration-500 shadow-2xl"
             >
               View All 2 Items
             </Link>

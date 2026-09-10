@@ -349,6 +349,12 @@ export default function AdminCollections() {
       return;
     }
 
+    const parsedBasePrice = Number(formData.basePrice);
+    if (!Number.isFinite(parsedBasePrice) || parsedBasePrice <= 0) {
+      alert("Please enter a valid sale price greater than $0.");
+      return;
+    }
+
     const normalizedFeaturedItems = normalizeFeaturedItemDrafts(
       formFeaturedItems,
       formData.image.trim() || "/locomotive_logo.jpeg",
@@ -366,7 +372,7 @@ export default function AdminCollections() {
         description: formData.description.trim(),
         image: formData.image.trim() || "/locomotive_logo.jpeg",
         path: `/collections/${formData.path.trim().toLowerCase().replace(/\s+/g, "-")}`,
-        basePrice: formData.basePrice === "" ? 0 : Number(formData.basePrice),
+        basePrice: parsedBasePrice,
         comingSoon: formData.comingSoon,
         featuredItems: normalizedFeaturedItems.items || [],
       });
@@ -438,6 +444,12 @@ export default function AdminCollections() {
       return;
     }
 
+    const parsedBasePrice = Number(editData.basePrice);
+    if (!Number.isFinite(parsedBasePrice) || parsedBasePrice <= 0) {
+      alert("Please enter a valid sale price greater than $0.");
+      return;
+    }
+
     const normalizedFeaturedItems = normalizeFeaturedItemDrafts(
       editFeaturedItems,
       editData.image.trim() || "/locomotive_logo.jpeg",
@@ -455,7 +467,7 @@ export default function AdminCollections() {
         description: editData.description.trim(),
         image: editData.image.trim() || "/locomotive_logo.jpeg",
         path: `/collections/${editData.path.trim().toLowerCase().replace(/\s+/g, "-")}`,
-        basePrice: editData.basePrice === "" ? 0 : Number(editData.basePrice),
+        basePrice: parsedBasePrice,
         comingSoon: editData.comingSoon,
         featuredItems: normalizedFeaturedItems.items || [],
       });
