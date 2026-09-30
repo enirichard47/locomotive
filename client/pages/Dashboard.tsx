@@ -18,13 +18,17 @@ import {
   User,
   Download,
   Settings,
+  Sparkles,
+  Wand2,
 } from "lucide-react";
 import { toast } from "sonner";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { useWallet } from "@/contexts/WalletContext";
-import { getOrders } from "../lib/storefront";
+import { getOrders, getCustomGenerations } from "../lib/storefront";
 import type { StoreOrder, OrderStatus } from "../lib/storefront";
+import type { CustomGeneration } from "@shared/api";
+import { buildCheckoutUrl } from "@/lib/checkout";
 import { getUserSettings } from "@/lib/user";
 import {
   appendNotification,
@@ -127,6 +131,8 @@ export default function Dashboard() {
   const [orders, setOrders] = useState<StoreOrder[]>([]);
   const [isLoadingOrders, setIsLoadingOrders] = useState(true);
   const [ordersError, setOrdersError] = useState<string | null>(null);
+  const [customGenerations, setCustomGenerations] = useState<CustomGeneration[]>([]);
+  const [isLoadingGenerations, setIsLoadingGenerations] = useState(true);
   const [selectedOrder, setSelectedOrder] = useState<StoreOrder | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | OrderStatus>("all");
@@ -176,6 +182,43 @@ export default function Dashboard() {
     };
 
     loadOrders();
+
+    return () => {
+      mounted = false;
+    };
+  }, [walletAddress]);
+
+  useEffect(() => {
+    let mounted = true;
+
+    const loadGenerations = async () => {
+      if (!walletAddress) {
+        if (mounted) {
+          setCustomGenerations([]);
+          setIsLoadingGenerations(false);
+        }
+        return;
+      }
+
+      setIsLoadingGenerations(true);
+
+      try {
+        const rows = await getCustomGenerations();
+        if (mounted) {
+          setCustomGenerations(rows);
+        }
+      } catch {
+        if (mounted) {
+          setCustomGenerations([]);
+        }
+      } finally {
+        if (mounted) {
+          setIsLoadingGenerations(false);
+        }
+      }
+    };
+
+    loadGenerations();
 
     return () => {
       mounted = false;
@@ -428,6 +471,82 @@ export default function Dashboard() {
             </div>
           </div>
         </div>
+
+        {/* Your Designs — every AI mockup generated on the Kitchen page is
+            saved automatically so it can be revisited here later. */}
+        {(isLoadingGenerations || customGenerations.length > 0) && (
+          <div className="space-y-6 mb-12">
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-[hsl(var(--primary))]/10 flex items-center justify-center text-[hsl(var(--primary))]">
+                  <Sparkles className="w-5 h-5" />
+                </div>
+                <h2 className="text-2xl font-bold text-[hsl(var(--foreground))]">Your Designs</h2>
+              </div>
+              <Link
+                to="/identity-engineering"
+                className="inline-flex items-center gap-2 px-4 py-2.5 border border-[hsl(var(--border))] bg-[hsl(var(--card))] rounded-xl text-sm font-medium hover:border-[hsl(var(--primary))] transition-all"
+              >
+                <Wand2 className="w-4 h-4" />
+                New Design
+              </Link>
+            </div>
+
+            {isLoadingGenerations ? (
+              <div className="bg-[hsl(var(--card))] border border-[hsl(var(--border))] rounded-2xl p-8 text-center text-sm text-[hsl(var(--muted-foreground))]">
+                Loading your saved designs...
+              </div>
+            ) : (
+              <div className="flex gap-5 overflow-x-auto pb-2 -mx-1 px-1">
+                {customGenerations.map((generation) => (
+                  <div
+                    key={generation.id}
+                    className="shrink-0 w-64 bg-[hsl(var(--card))] border border-[hsl(var(--border))] rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow"
+                  >
+                    <div className="relative aspect-[4/5] bg-[hsl(var(--muted))]">
+                      <img
+                        src={generation.frontImageUrl}
+                        alt={generation.clothingType}
+                        className="w-full h-full object-cover"
+                      />
+                      {generation.orderId && (
+                        <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-green-600 text-white text-[9px] font-bold uppercase tracking-widest shadow">
+                          Ordered
+                        </span>
+                      )}
+                    </div>
+                    <div className="p-4 space-y-3">
+                      <div>
+                        <p className="font-semibold text-[hsl(var(--foreground))] truncate">{generation.clothingType}</p>
+                        <p className="text-xs text-[hsl(var(--muted-foreground))]">${generation.price.toFixed(0)}.00</p>
+                      </div>
+                      <div className="flex gap-2">
+                        <Link
+                          to={buildCheckoutUrl({
+                            item: `Custom ${generation.clothingType}`,
+                            collection: "Custom Made",
+                            price: generation.price,
+                            image: generation.frontImageUrl,
+                            extraParams: { generationId: generation.id },
+                          })}
+                          className="flex-1 py-2 text-center rounded-lg bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] text-[10px] font-bold uppercase tracking-widest hover:opacity-90 transition-opacity"
+                        >
+                          Order This
+                        </Link>
+                        <Link
+                          to={`/identity-engineering?generationId=${encodeURIComponent(generation.id)}`}
+                          className="flex-1 py-2 text-center rounded-lg border border-[hsl(var(--border))] text-[10px] font-bold uppercase tracking-widest hover:border-[hsl(var(--primary))] transition-colors"
+                        >
+                          Tweak
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Orders List Section */}
         <div className="space-y-6">

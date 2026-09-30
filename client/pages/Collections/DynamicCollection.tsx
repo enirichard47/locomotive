@@ -219,7 +219,7 @@ export default function DynamicCollection() {
                   transition={{ duration: 0.8, delay: idx * 0.1 }}
                   className="group"
                 >
-                  <Link 
+                  <Link
                     to={buildCheckoutUrl({
                       item: item.name,
                       collection: collection.name,
@@ -230,6 +230,11 @@ export default function DynamicCollection() {
                   >
                     <img src={item.image || collection.image} alt={item.name} className="h-full w-full object-cover transition-transform duration-1000 group-hover:scale-110" />
                     <div className="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-colors duration-500" />
+                    {!item.inStock && (
+                      <div className="absolute inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center">
+                        <span className="px-6 py-2 border border-white/20 text-white text-[8px] uppercase tracking-[0.4em] font-bold">Out of Stock</span>
+                      </div>
+                    )}
                   </Link>
 
                   <div className="flex flex-col border-t border-gray-300 pt-6">
@@ -257,13 +262,20 @@ export default function DynamicCollection() {
                         )}
                       </div>
                     </div>
-                    
+
                     {collection.comingSoon ? (
                       <button
                         disabled
                         className="w-full py-4 bg-gray-50 text-gray-400 text-[10px] font-bold uppercase tracking-[0.4em] text-center rounded-sm border border-gray-200/60 cursor-not-allowed"
                       >
                         Coming Soon
+                      </button>
+                    ) : !item.inStock ? (
+                      <button
+                        disabled
+                        className="w-full py-4 bg-gray-50 text-gray-400 text-[10px] font-bold uppercase tracking-[0.4em] text-center rounded-sm border border-gray-200/60 cursor-not-allowed"
+                      >
+                        Out of Stock
                       </button>
                     ) : (
                       <Link

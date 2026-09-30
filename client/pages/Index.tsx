@@ -166,10 +166,8 @@ export default function Index() {
             </div>
             
             <h2 className="font-slab text-3xl sm:text-7xl text-white uppercase tracking-tighter leading-tight">
-              <span className="block mb-2 font-bold text-white tracking-tighter">
-                In a world that rewards silence <span className="italic text-[hsl(var(--primary))] font-light">and conformity.</span>
-              </span>
-              Hate Collection is a declaration. <br />
+             
+              Hate Collection <br />
               <span className="text-2xl sm:text-4xl opacity-60">Wear your truth loud.</span>
             </h2>
             

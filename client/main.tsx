@@ -19,6 +19,7 @@ import PaymentReturn from "./pages/PaymentReturn.tsx";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminCollections from "./pages/Admin/AdminCollections";
 import AdminOrders from "./pages/Admin/AdminOrders";
+import AdminCustomOrders from "./pages/Admin/AdminCustomOrders";
 import AdminSupport from "./pages/Admin/AdminSupport";
 import HateCollection from "./pages/Collections/HateCollection";
 import MangaCollection from "./pages/Collections/MangaCollection";
@@ -144,6 +145,14 @@ const App = () => (
               element={
                 <ProtectedRoute adminOnly>
                   <AdminOrders />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/custom-orders"
+              element={
+                <ProtectedRoute adminOnly>
+                  <AdminCustomOrders />
                 </ProtectedRoute>
               }
             />

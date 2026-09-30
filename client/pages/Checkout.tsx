@@ -84,6 +84,10 @@ export default function Checkout() {
   const itemPrice = parseFloat(searchParams.get("price") || "49.99");
   const itemIcon = searchParams.get("icon") || "👕";
   const itemImage = searchParams.get("image") || undefined;
+  // Present only when checking out a saved/just-generated custom design —
+  // lets the payment webhook mark that design's custom_generations row as
+  // purchased once payment succeeds.
+  const generationId = searchParams.get("generationId") || undefined;
   const [resolvedItemImage, setResolvedItemImage] = useState<string | undefined>(itemImage);
   const [isFetchingItemImage, setIsFetchingItemImage] = useState(!itemImage);
   const isMerchOrder = ["Merch", "Hate", "Manga"].includes(collectionName);
@@ -470,6 +474,7 @@ export default function Checkout() {
     itemName,
     collectionName,
     image: resolvedItemImage ?? itemIcon,
+    generationId,
     quantity,
     selectedColor,
     colors: isHateCapPromo

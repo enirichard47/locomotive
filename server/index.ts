@@ -3,6 +3,7 @@ import express from "express";
 import cors from "cors";
 import { handleDemo } from "./routes/demo";
 import { handleGenerateMockup } from "./routes/generate-mockup";
+import { handleGetCustomGeneration, handleListCustomGenerations } from "./routes/custom-generations";
 import { handleCreateSupportTicket } from "./routes/support-ticket";
 import { handleHealthCheck } from "./routes/health-check";
 import {
@@ -119,6 +120,8 @@ export function createServer() {
   app.get("/api/delivery/redspeed/track", requireAuthenticatedSession, handleTrackRedspeedShipment);
 
   app.post("/api/generate-mockup", requireAuthenticatedSession, handleGenerateMockup);
+  app.get("/api/custom-generations", requireAuthenticatedSession, handleListCustomGenerations);
+  app.get("/api/custom-generations/:id", requireAuthenticatedSession, handleGetCustomGeneration);
   app.post("/api/support-ticket", handleCreateSupportTicket);
 
   app.get("/api/support/conversations", requireAuthenticatedSession, handleListSupportConversations);

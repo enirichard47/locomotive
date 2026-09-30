@@ -616,6 +616,26 @@ export const handleDogemeatWebhook: RequestHandler = async (req, res) => {
       }
     }
 
+    // Link the saved generation this order was placed from (if any) so the
+    // customer's design history shows it as purchased, not just generated.
+    // Scoped to the checkout's own wallet — metadata is client-supplied at
+    // session-creation time, so this guards against a generationId for a
+    // generation that isn't actually this wallet's.
+    const generationId = typeof checkoutMetadata?.generationId === "string" ? checkoutMetadata.generationId.trim() : "";
+    const generationWallet =
+      typeof checkoutMetadata?.walletAddress === "string" ? checkoutMetadata.walletAddress.trim().toLowerCase() : "";
+    if (generationId && generationWallet) {
+      const { error: linkError } = await supabaseServer
+        .from("custom_generations")
+        .update({ order_id: orderId })
+        .eq("id", generationId)
+        .eq("wallet_address", generationWallet);
+
+      if (linkError) {
+        console.warn("Failed to link custom generation to paid order", { orderId, generationId, error: linkError.message });
+      }
+    }
+
     try {
       await createRedspeedShipmentForOrder(orderId, buildShipmentMetadataFromCheckout(checkoutMetadata));
     } catch (error) {

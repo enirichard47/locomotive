@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import AdminHeader from "@/components/AdminHeader";
 import Footer from "@/components/Footer";
 import ConnectWallet from "@/components/ConnectWallet";
+import { Switch } from "@/components/ui/switch";
 import { useWallet } from "@/contexts/WalletContext";
 import {
   addAdminCollection,
@@ -20,13 +21,15 @@ type FeaturedItemDraft = {
   description: string;
   image: string;
   price: string;
+  inStock: boolean;
 };
 
 type FeaturedItemsEditorProps = {
   items: FeaturedItemDraft[];
   onAdd: () => void;
   onRemove: (id: string) => void;
-  onChange: (id: string, field: Exclude<keyof FeaturedItemDraft, "id">, value: string) => void;
+  onChange: (id: string, field: Exclude<keyof FeaturedItemDraft, "id" | "inStock">, value: string) => void;
+  onToggleStock: (id: string) => void;
   onUploadImage: (id: string, file?: File | null) => void | Promise<void>;
   defaultImage: string;
   defaultPrice: string;
@@ -38,6 +41,7 @@ const createFeaturedItemDraft = (overrides: Partial<FeaturedItemDraft> = {}): Fe
   description: "",
   image: "",
   price: "",
+  inStock: true,
   ...overrides,
 });
 
@@ -47,6 +51,7 @@ const featuredItemToDraft = (item: CollectionFeaturedItem): FeaturedItemDraft =>
   description: item.description,
   image: item.image || "",
   price: item.price.toFixed(2),
+  inStock: item.inStock,
 });
 
 const normalizeFeaturedItemDrafts = (
@@ -60,6 +65,7 @@ const normalizeFeaturedItemDrafts = (
     description: string;
     image: string;
     price: number;
+    inStock: boolean;
   }> = [];
 
   for (const draft of items) {
@@ -81,6 +87,7 @@ const normalizeFeaturedItemDrafts = (
           description: string;
           image: string;
           price: number;
+          inStock: boolean;
         }> | null,
       };
     }
@@ -95,11 +102,12 @@ const normalizeFeaturedItemDrafts = (
           description: string;
           image: string;
           price: number;
+          inStock: boolean;
         }> | null,
       };
     }
 
-    normalizedItems.push({ id: draft.id, name, description, image, price });
+    normalizedItems.push({ id: draft.id, name, description, image, price, inStock: draft.inStock });
   }
 
   return { error: null, items: normalizedItems };
@@ -110,6 +118,7 @@ function FeaturedItemsEditor({
   onAdd,
   onRemove,
   onChange,
+  onToggleStock,
   onUploadImage,
   defaultImage,
   defaultPrice,
@@ -151,6 +160,17 @@ function FeaturedItemsEditor({
                 >
                   Remove
                 </button>
+              </div>
+
+              <div className="flex items-center justify-between gap-3 bg-[hsl(var(--muted))]/40 border border-[hsl(var(--border))] px-3 py-2 rounded-sm">
+                <span className={`text-[9px] font-bold uppercase tracking-widest ${item.inStock ? "text-[hsl(var(--muted-foreground))]" : "text-red-600"}`}>
+                  {item.inStock ? "In Stock" : "Out of Stock"}
+                </span>
+                <Switch
+                  checked={!item.inStock}
+                  onCheckedChange={() => onToggleStock(item.id)}
+                  className="data-[state=checked]:bg-red-600"
+                />
               </div>
 
               <div className="space-y-3">
@@ -291,10 +311,14 @@ export default function AdminCollections() {
   const updateFeaturedItemDraft = (
     setter: typeof setFormFeaturedItems,
     id: string,
-    field: Exclude<keyof FeaturedItemDraft, "id">,
+    field: Exclude<keyof FeaturedItemDraft, "id" | "inStock">,
     value: string,
   ) => {
     setter((current) => current.map((item) => (item.id === id ? { ...item, [field]: value } : item)));
+  };
+
+  const toggleFeaturedItemStock = (setter: typeof setFormFeaturedItems, id: string) => {
+    setter((current) => current.map((item) => (item.id === id ? { ...item, inStock: !item.inStock } : item)));
   };
 
   const removeFeaturedItemDraft = (setter: typeof setFormFeaturedItems, id: string) => {
@@ -700,6 +724,7 @@ export default function AdminCollections() {
                   onAdd={addFormFeaturedItem}
                   onRemove={(id) => removeFeaturedItemDraft(setFormFeaturedItems, id)}
                   onChange={(id, field, value) => updateFeaturedItemDraft(setFormFeaturedItems, id, field, value)}
+                  onToggleStock={(id) => toggleFeaturedItemStock(setFormFeaturedItems, id)}
                   onUploadImage={(id, file) => uploadFeaturedItemImage(setFormFeaturedItems, id, file)}
                   defaultImage={formData.image || "/locomotive_logo.jpeg"}
                   defaultPrice={formData.basePrice || "49.99"}
@@ -959,6 +984,7 @@ export default function AdminCollections() {
                         onAdd={addEditFeaturedItem}
                         onRemove={(id) => removeFeaturedItemDraft(setEditFeaturedItems, id)}
                         onChange={(id, field, value) => updateFeaturedItemDraft(setEditFeaturedItems, id, field, value)}
+                        onToggleStock={(id) => toggleFeaturedItemStock(setEditFeaturedItems, id)}
                         onUploadImage={(id, file) => uploadFeaturedItemImage(setEditFeaturedItems, id, file)}
                         defaultImage={editData.image || "/locomotive_logo.jpeg"}
                         defaultPrice={editData.basePrice || "49.99"}

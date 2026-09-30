@@ -101,6 +101,26 @@ create table if not exists public.checkout_sessions (
   updated_at timestamptz not null default now()
 );
 
+-- Every AI mockup generated on the Kitchen (Identity Engineering) page is
+-- saved here automatically, so a customer can revisit, order, or tweak a
+-- past design later — not just the one currently on screen. order_id is
+-- filled in once (if ever) the customer actually buys that exact design.
+create table if not exists public.custom_generations (
+  id uuid primary key default gen_random_uuid(),
+  wallet_address text not null,
+  front_image_url text not null,
+  back_image_url text not null,
+  clothing_type text not null,
+  base_color text not null,
+  fit text not null,
+  branding_style text not null,
+  placement text not null,
+  design_prompt text not null,
+  price numeric(12,2) not null check (price >= 0),
+  order_id text references public.orders(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+
 alter table public.orders add column if not exists redspeed_recipient_city_code text;
 alter table public.orders add column if not exists redspeed_recipient_town_id integer;
 alter table public.orders add column if not exists redspeed_delivery_fee numeric(12,2);
@@ -197,9 +217,14 @@ create table if not exists public.products (
   description text,
   image text,
   price numeric(12,2) not null check (price >= 0),
+  in_stock boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- No-op on a fresh install (already in the CREATE TABLE above); needed to
+-- reconcile a database created before the out-of-stock toggle existed.
+alter table public.products add column if not exists in_stock boolean not null default true;
 
 create table if not exists public.users_profile (
   id uuid primary key default gen_random_uuid(),
@@ -228,6 +253,8 @@ create index if not exists idx_support_messages_created_at on public.support_mes
 -- (WHERE conversation_id IN (...) ORDER BY created_at DESC) can be satisfied
 -- per-conversation from the index instead of sorting a broad row set.
 create index if not exists idx_support_messages_conversation_created on public.support_messages(conversation_id, created_at desc);
+create index if not exists idx_custom_generations_wallet_address on public.custom_generations(wallet_address);
+create index if not exists idx_custom_generations_created_at on public.custom_generations(created_at desc);
 
 drop trigger if exists trg_collections_updated_at on public.collections;
 create trigger trg_collections_updated_at
@@ -284,6 +311,7 @@ alter table public.support_conversations enable row level security;
 alter table public.support_messages enable row level security;
 alter table public.products enable row level security;
 alter table public.users_profile enable row level security;
+alter table public.custom_generations enable row level security;
 
 drop policy if exists collections_public_read on public.collections;
 create policy collections_public_read
@@ -326,6 +354,15 @@ with check (false);
 drop policy if exists support_messages_no_public_access on public.support_messages;
 create policy support_messages_no_public_access
 on public.support_messages
+for all
+to anon, authenticated
+using (false)
+with check (false);
+
+-- Same reasoning as support chat above — server-mediated only.
+drop policy if exists custom_generations_no_public_access on public.custom_generations;
+create policy custom_generations_no_public_access
+on public.custom_generations
 for all
 to anon, authenticated
 using (false)

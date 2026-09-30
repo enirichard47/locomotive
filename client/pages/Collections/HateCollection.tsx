@@ -46,7 +46,7 @@ export default function HateCollection() {
                 <h1 className="text-4xl xs:text-5xl sm:text-[6vw] font-normal leading-[0.95] tracking-tighter uppercase text-black mb-16">
                   <span className="font-slab">Embody Your Brand</span> <br />
                   <span className="text-xl sm:text-[2.5vw] text-gray-400 block font-light tracking-[0.3em] uppercase mt-4 mb-2 font-serif">with</span>
-                  <span className="italic text-[hsl(var(--primary))] font-light pr-4 font-serif">Pure Identity</span>
+                  <span className="italic text-[hsl(var(--primary))] font-light pr-4 font-serif">Identity Engineering</span>
                 </h1>
                 
                  <div className="max-w-xl mx-auto border-l border-gray-300 pl-6 sm:pl-12 py-4 text-left mb-20">
@@ -199,6 +199,11 @@ export default function HateCollection() {
                   >
                     <img src={item.image || collectionImage} alt={item.name} className="h-full w-full object-cover transition-transform duration-1000 group-hover:scale-110" />
                     <div className="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-colors duration-500" />
+                    {!item.inStock && (
+                      <div className="absolute inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center">
+                        <span className="px-6 py-2 border border-white/20 text-white text-[8px] uppercase tracking-[0.4em] font-bold">Out of Stock</span>
+                      </div>
+                    )}
                   </Link>
 
                   <div className="flex flex-col border-t border-gray-300 pt-6">
@@ -218,18 +223,27 @@ export default function HateCollection() {
                         </p>
                       </div>
                     </div>
-                    
-                    <Link
-                      to={buildCheckoutUrl({
-                        item: item.name,
-                        collection: "Hate",
-                        price: item.price,
-                        image: item.image,
-                      })}
-                      className="w-full py-4 bg-black text-white text-[10px] font-bold uppercase tracking-[0.4em] hover:bg-[hsl(var(--primary))] transition-all duration-500 text-center rounded-sm shadow-sm"
-                    >
-                      Buy Now
-                    </Link>
+
+                    {item.inStock ? (
+                      <Link
+                        to={buildCheckoutUrl({
+                          item: item.name,
+                          collection: "Hate",
+                          price: item.price,
+                          image: item.image,
+                        })}
+                        className="w-full py-4 bg-black text-white text-[10px] font-bold uppercase tracking-[0.4em] hover:bg-[hsl(var(--primary))] transition-all duration-500 text-center rounded-sm shadow-sm"
+                      >
+                        Buy Now
+                      </Link>
+                    ) : (
+                      <button
+                        disabled
+                        className="w-full py-4 bg-gray-50 text-gray-400 text-[10px] font-bold uppercase tracking-[0.4em] text-center rounded-sm border border-gray-200/60 cursor-not-allowed"
+                      >
+                        Out of Stock
+                      </button>
+                    )}
                   </div>
                 </motion.div>
               ))}

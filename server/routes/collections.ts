@@ -21,6 +21,7 @@ type ProductRow = {
   description: string | null;
   image: string | null;
   price: number;
+  in_stock: boolean;
   created_at: string;
 };
 
@@ -30,6 +31,7 @@ type CollectionFeaturedItem = {
   description: string;
   image?: string;
   price: number;
+  inStock: boolean;
 };
 
 const defaultCollectionsSeed = [
@@ -124,6 +126,7 @@ const mapProductRow = (row: ProductRow): CollectionFeaturedItem => ({
   description: row.description || "",
   image: row.image || undefined,
   price: Number(row.price),
+  inStock: row.in_stock,
 });
 
 const getDefaultCollectionFeaturedItems = (slug: string): CollectionFeaturedItem[] =>
@@ -133,6 +136,7 @@ const getDefaultCollectionFeaturedItems = (slug: string): CollectionFeaturedItem
     description: item.description,
     price: item.price,
     image: item.image || undefined,
+    inStock: true,
   }));
 
 const loadFeaturedItemsByCollectionIds = async (collectionIds: string[]) => {
@@ -145,7 +149,7 @@ const loadFeaturedItemsByCollectionIds = async (collectionIds: string[]) => {
 
   const { data, error } = await supabaseServer
     .from("products")
-    .select("id, collection_id, name, description, image, price, created_at")
+    .select("id, collection_id, name, description, image, price, in_stock, created_at")
     .in("collection_id", collectionIds)
     .order("created_at", { ascending: true });
 
@@ -212,6 +216,7 @@ const replaceFeaturedItems = async (
     description?: string;
     image?: string;
     price?: number;
+    inStock?: boolean;
   }>,
 ) => {
   if (!Array.isArray(featuredItems)) {
@@ -224,6 +229,7 @@ const replaceFeaturedItems = async (
       description: item.description?.trim() || "",
       image: item.image?.trim() || null,
       price: Number.isFinite(Number(item.price)) ? Number(item.price) : 0,
+      inStock: item.inStock !== false,
     }))
     .filter((item) => item.name.length > 0);
 
@@ -243,6 +249,7 @@ const replaceFeaturedItems = async (
       description: item.description,
       image: item.image,
       price: item.price,
+      in_stock: item.inStock,
     })),
   );
 
@@ -374,6 +381,7 @@ export const handleCreateCollection: RequestHandler = async (req, res) => {
       description?: string;
       image?: string;
       price?: number;
+      inStock?: boolean;
     }>;
   };
 
@@ -446,6 +454,7 @@ export const handleUpdateCollection: RequestHandler = async (req, res) => {
       description?: string;
       image?: string;
       price?: number;
+      inStock?: boolean;
     }>;
   };
 

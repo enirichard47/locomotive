@@ -16,6 +16,7 @@ export const buildCheckoutUrl = (options: {
   collection: string;
   price: number;
   image?: string | null;
+  extraParams?: Record<string, string>;
 }) => {
   const params = new URLSearchParams();
   params.set("item", options.item);
@@ -24,6 +25,14 @@ export const buildCheckoutUrl = (options: {
 
   if (isSafeCheckoutImage(options.image)) {
     params.set("image", options.image!.trim());
+  }
+
+  if (options.extraParams) {
+    for (const [key, value] of Object.entries(options.extraParams)) {
+      if (value) {
+        params.set(key, value);
+      }
+    }
   }
 
   return `/checkout?${params.toString()}`;

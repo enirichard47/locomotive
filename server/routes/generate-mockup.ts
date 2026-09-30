@@ -1,5 +1,9 @@
 import { RequestHandler } from "express";
+import crypto from "node:crypto";
 import { consumeMockupTrial } from "../lib/mockup-access";
+import { supabaseServer } from "../supabase";
+
+const MOCKUP_BUCKET = "custom-mockups";
 
 interface MockupRequest {
   clothingType: string;
@@ -8,6 +12,7 @@ interface MockupRequest {
   brandingStyle: string;
   placement: string;
   designPrompt: string;
+  price: number;
 }
 
 interface MockupResponse {
@@ -16,6 +21,7 @@ interface MockupResponse {
     front: string;
     back: string;
   };
+  generationId?: string;
   error?: string;
   paymentRequired?: boolean;
   remainingTrials?: number | null;
@@ -43,6 +49,7 @@ export const handleGenerateMockup: RequestHandler = async (req, res) => {
       brandingStyle,
       placement,
       designPrompt,
+      price,
     } = req.body as MockupRequest;
 
     console.log("Generate mockup request received:", {
@@ -103,8 +110,37 @@ export const handleGenerateMockup: RequestHandler = async (req, res) => {
       designPrompt,
     );
 
-    const frontImageUrl = await generateImage(`${prompt} - FRONT VIEW`, apiKey);
-    const backImageUrl = await generateImage(`${prompt} - BACK VIEW`, apiKey);
+    const providerFrontUrl = await generateImage(`${prompt} - FRONT VIEW`, apiKey);
+    const providerBackUrl = await generateImage(`${prompt} - BACK VIEW`, apiKey);
+
+    // The provider's own URL isn't durable hosting — persist our own copy
+    // immediately so this design survives regardless of that URL's lifetime.
+    const frontImageUrl = await persistMockupImage(providerFrontUrl, walletAddress);
+    const backImageUrl = await persistMockupImage(providerBackUrl, walletAddress);
+
+    // Every successful generation is saved so the customer can come back to
+    // it later (order it, tweak it, or just browse past designs) — not only
+    // the one currently on screen.
+    const { data: savedGeneration, error: saveError } = await supabaseServer
+      .from("custom_generations")
+      .insert({
+        wallet_address: walletAddress,
+        front_image_url: frontImageUrl,
+        back_image_url: backImageUrl,
+        clothing_type: clothingType,
+        base_color: baseColor,
+        fit,
+        branding_style: brandingStyle,
+        placement,
+        design_prompt: designPrompt,
+        price: Number.isFinite(Number(price)) ? Number(price) : 0,
+      })
+      .select("id")
+      .single();
+
+    if (saveError) {
+      console.error("Failed to save custom generation", saveError);
+    }
 
     res.json({
       success: true,
@@ -112,6 +148,7 @@ export const handleGenerateMockup: RequestHandler = async (req, res) => {
         front: frontImageUrl,
         back: backImageUrl,
       },
+      generationId: (savedGeneration as { id?: string } | null)?.id,
       remainingTrials: accessResult.remainingTrials,
     });
   } catch (error) {
@@ -175,5 +212,41 @@ async function generateImage(prompt: string, apiKey: string): Promise<string> {
   } catch (error) {
     console.error("Image generation error:", error);
     throw error;
+  }
+}
+
+/**
+ * Downloads a generated image from the provider's (temporary) URL and
+ * re-hosts it in our own Storage bucket. Falls back to the provider URL on
+ * any failure here — better to hand back a design that might not outlive
+ * the provider's retention window than to fail the whole generation over a
+ * storage hiccup.
+ */
+async function persistMockupImage(providerUrl: string, walletAddress: string): Promise<string> {
+  try {
+    const imageResponse = await fetch(providerUrl);
+    if (!imageResponse.ok) {
+      throw new Error(`Failed to download generated image (${imageResponse.status})`);
+    }
+
+    const contentType = imageResponse.headers.get("content-type") || "image/png";
+    const extension = contentType.includes("webp") ? "webp" : contentType.includes("jpeg") ? "jpg" : "png";
+    const buffer = Buffer.from(await imageResponse.arrayBuffer());
+    const path = `${walletAddress}/${Date.now()}-${crypto.randomUUID()}.${extension}`;
+
+    const { error: uploadError } = await supabaseServer.storage
+      .from(MOCKUP_BUCKET)
+      .upload(path, buffer, { contentType, upsert: false });
+
+    if (uploadError) {
+      console.error("Failed to persist generated mockup to storage, falling back to provider URL", uploadError);
+      return providerUrl;
+    }
+
+    const { data } = supabaseServer.storage.from(MOCKUP_BUCKET).getPublicUrl(path);
+    return data?.publicUrl || providerUrl;
+  } catch (error) {
+    console.error("Failed to persist generated mockup, falling back to provider URL", error);
+    return providerUrl;
   }
 }

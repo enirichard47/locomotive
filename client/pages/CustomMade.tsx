@@ -1,16 +1,17 @@
 import { useState, useRef, useEffect } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { ArrowRight, Zap, AlertCircle, ShoppingBag, Palette } from "lucide-react";
 import Header from "@/components/Header";
 import { useWallet } from "@/contexts/WalletContext";
 import Footer from "@/components/Footer";
-import { GenerateMockupResponse } from "@shared/api";
+import { CustomGeneration, GenerateMockupResponse } from "@shared/api";
 import { apiFetch } from "@/lib/storefront";
 
 export default function CustomMade() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { isConnected, walletAddress, isSessionReady } = useWallet();
   const [clothingType, setClothingType] = useState("t-shirt");
   const [baseColor, setBaseColor] = useState("#000000");
@@ -22,6 +23,12 @@ export default function CustomMade() {
   const [mockupGenerated, setMockupGenerated] = useState(false);
   const [frontImage, setFrontImage] = useState<string | null>(null);
   const [backImage, setBackImage] = useState<string | null>(null);
+  // Id of the saved custom_generations row for whatever is currently shown —
+  // set after a fresh generation, or when loading a past design from the
+  // Dashboard's "Tweak" action. Sent along at checkout so the payment
+  // webhook can mark that saved design as purchased.
+  const [generationId, setGenerationId] = useState<string | null>(null);
+  const skipNextAutoRegenRef = useRef(false);
   const [generationError, setGenerationError] = useState<string | null>(null);
   const [mockupTrialsRemaining, setMockupTrialsRemaining] = useState<number | null>(3);
   const [mockupAccessPaid, setMockupAccessPaid] = useState(false);
@@ -57,10 +64,11 @@ export default function CustomMade() {
     { key: "armless", label: "Armless", price: 24 },
     { key: "sweatshirt", label: "Sweatshirt", price: 30 },
     { key: "joggers", label: "Joggers", price: 30 },
-    { key: "leather-2-piece", label: "Leather 2 Piece", price: 60 },
+    { key: "leather-2-piece", label: "Leather 2 Piece", price: 68 },
     { key: "short", label: "Short", price: 22 },
     { key: "jeans-jacket", label: "Jeans & Jacket", price: 52 },
-    { key: "track-windbreaker", label: "Track & Windbreaker", price: 52 },
+    { key: "track-2-piece", label: "Track 2 Piece", price: 60 },
+    { key: "windbreaker", label: "Windbreaker", price: 35 },
     { key: "headwarmer", label: "Headwarmer", price: 15 },
   ];
 
@@ -108,7 +116,13 @@ export default function CustomMade() {
       { key: "sleeve", label: "Sleeve" },
       { key: "full-print", label: "Full Print" },
     ],
-    "track-windbreaker": [
+    "track-2-piece": [
+      { key: "front", label: "Front" },
+      { key: "back", label: "Back" },
+      { key: "sleeve", label: "Sleeve" },
+      { key: "full-print", label: "Full Print" },
+    ],
+    windbreaker: [
       { key: "front", label: "Front" },
       { key: "back", label: "Back" },
       { key: "sleeve", label: "Sleeve" },
@@ -122,6 +136,12 @@ export default function CustomMade() {
   const selectedOption = silhouetteOptions.find((s) => s.key === clothingType);
   const selectedPrice = selectedOption ? selectedOption.price : 28;
   const minPrice = Math.min(...silhouetteOptions.map((o) => o.price));
+  // clothingType itself stays the internal hyphenated key (used for
+  // placement lookups and the active-button comparison below) — this is the
+  // human-readable form for anywhere it's shown to a person or sent into an
+  // AI prompt (image generation, order item name, page heading), so a
+  // multi-word silhouette like "Track 2 Piece" never leaks as a raw slug.
+  const clothingTypeLabel = selectedOption?.label || clothingType;
 
   const getPlacementPromptLabel = (value: string) => {
     const currentPlacement = placementOptions.find((option) => option.key === value);
@@ -150,7 +170,7 @@ export default function CustomMade() {
   };
 
   const buildFallbackDesignPrompt = () =>
-    `Create a ${fit} ${clothingType} with ${brandingStyle} branding on the ${getPlacementPromptLabel(placement)}, using a ${baseColor} base color.`;
+    `Create a ${fit} ${clothingTypeLabel} with ${brandingStyle} branding on the ${getPlacementPromptLabel(placement)}, using a ${baseColor} base color.`;
 
   const getEffectiveDesignPrompt = () => designPrompt.trim() || buildFallbackDesignPrompt();
 
@@ -206,12 +226,13 @@ export default function CustomMade() {
         },
         credentials: "include",
         body: JSON.stringify({
-          clothingType,
+          clothingType: clothingTypeLabel,
           baseColor,
           fit,
           brandingStyle,
           placement,
           designPrompt: promptText,
+          price: selectedPrice,
         }),
       });
 
@@ -241,6 +262,7 @@ export default function CustomMade() {
 
       setFrontImage(data.mockups.front);
       setBackImage(data.mockups.back);
+      setGenerationId(data.generationId || null);
       setMockupGenerated(true);
       if (typeof data.remainingTrials === "number") {
         setMockupTrialsRemaining(data.remainingTrials);
@@ -327,6 +349,13 @@ export default function CustomMade() {
   const regenTimer = useRef<number | null>(null);
   useEffect(() => {
     if (!mockupGenerated) return;
+    // Skip the one firing caused by loading a saved design's settings all at
+    // once (see the generationId loader below) — that's not the user tweaking
+    // an option, it's just restoring what was already generated.
+    if (skipNextAutoRegenRef.current) {
+      skipNextAutoRegenRef.current = false;
+      return;
+    }
     // debounce quick option changes
     if (regenTimer.current) window.clearTimeout(regenTimer.current);
     // @ts-ignore -- window.setTimeout returns number
@@ -339,6 +368,60 @@ export default function CustomMade() {
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [placement, brandingStyle, clothingType, baseColor, fit]);
+
+  // Loads a past design from the Dashboard's "Tweak" action
+  // (/identity-engineering?generationId=...) — pre-fills every setting and
+  // shows the already-generated images immediately, ready to adjust and
+  // regenerate or buy as-is.
+  useEffect(() => {
+    const loadGenerationId = searchParams.get("generationId");
+    if (!loadGenerationId) {
+      return;
+    }
+
+    let mounted = true;
+
+    (async () => {
+      try {
+        const response = await apiFetch(`/api/custom-generations/${encodeURIComponent(loadGenerationId)}`, {
+          credentials: "include",
+        });
+        if (!response.ok) {
+          throw new Error("Failed to load saved design");
+        }
+        const payload = (await response.json()) as { generation?: CustomGeneration };
+        const generation = payload.generation;
+        if (!generation || !mounted) {
+          return;
+        }
+
+        const matchedSilhouette = silhouetteOptions.find((option) => option.label === generation.clothingType);
+
+        skipNextAutoRegenRef.current = true;
+        setClothingType(matchedSilhouette?.key || clothingType);
+        setBaseColor(generation.baseColor);
+        setFit(generation.fit);
+        setBrandingStyle(generation.brandingStyle);
+        setPlacement(generation.placement);
+        setDesignPrompt(generation.designPrompt);
+        setFrontImage(generation.frontImageUrl);
+        setBackImage(generation.backImageUrl);
+        setGenerationId(generation.id);
+        setMockupGenerated(true);
+      } catch (error) {
+        if (mounted) {
+          toast.error(error instanceof Error ? error.message : "Failed to load saved design");
+        }
+      }
+    })();
+
+    return () => {
+      mounted = false;
+    };
+    // Only ever runs from the initial ?generationId= on load, not on every
+    // searchParams change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     let mounted = true;
@@ -460,11 +543,11 @@ export default function CustomMade() {
 
     // Navigate to checkout with custom design details
     const queryParams = new URLSearchParams({
-      item: `Custom ${clothingType}`,
+      item: `Custom ${clothingTypeLabel}`,
       collection: "Custom Made",
       price: String(selectedPrice),
       icon: "👕",
-      clothingType,
+      clothingType: clothingTypeLabel,
       baseColor,
       fit,
       brandingStyle,
@@ -474,6 +557,10 @@ export default function CustomMade() {
 
     if (activePreviewImage) {
       queryParams.append("image", activePreviewImage);
+    }
+
+    if (generationId) {
+      queryParams.append("generationId", generationId);
     }
 
     navigate(`/checkout?${queryParams.toString()}`);
@@ -500,7 +587,7 @@ export default function CustomMade() {
                 
                 <h1 className="font-serif text-5xl xs:text-6xl sm:text-[10vw] font-normal leading-[0.85] tracking-tighter uppercase text-black mb-16">
                   Identity <br />
-                  <span className="italic text-green-600 font-light pr-4">Engineering</span>
+                  <span className="italic text-green-600 font-light pr-4 whitespace-nowrap">Engineering</span>
                 </h1>
                 
                 <div className="max-w-xl mx-auto border-l border-gray-300 pl-12 py-4 text-left mb-20">
@@ -894,7 +981,7 @@ export default function CustomMade() {
                     <div className="flex justify-between items-end border-b border-gray-300 pb-8">
                       <div>
                         <span className="text-[10px] font-bold uppercase tracking-widest text-green-600 block mb-2">Custom Release</span>
-                        <h3 className="font-serif text-3xl text-black italic capitalize">Custom {clothingType}</h3>
+                        <h3 className="font-serif text-3xl text-black italic">Custom {clothingTypeLabel}</h3>
                       </div>
                       <div className="text-right">
                         <span className="font-serif text-4xl text-black tracking-tighter">${selectedPrice}.00</span>
@@ -915,8 +1002,9 @@ export default function CustomMade() {
                       <button
                         onClick={() => setMockupGenerated(false)}
                         className="w-full py-4 border border-gray-300 text-[10px] font-bold uppercase tracking-[0.4em] text-gray-500 hover:text-black hover:border-black transition-all duration-500"
+                        title="Keeps your current settings — tweak anything and generate again"
                       >
-                        Restart Design
+                        Tweak / Regenerate
                       </button>
                     </div>
                   </motion.div>

@@ -1,4 +1,4 @@
-import type { DeliveryDetails } from "@shared/api";
+import type { CustomGeneration, DeliveryDetails } from "@shared/api";
 
 export type PaymentMethod = "payment-link";
 export type OrderStatus =
@@ -54,6 +54,7 @@ export interface CollectionFeaturedItem {
   description: string;
   image?: string;
   price: number;
+  inStock: boolean;
 }
 
 export const normalizeWalletAddress = (value?: string | null) =>
@@ -144,6 +145,16 @@ export const clearAllOrders = async () => {
   });
 
   await ensureOk(response, "Failed to clear orders");
+};
+
+// Server scopes this to the caller's own wallet unless the session is an
+// admin, in which case it returns every wallet's generations — same dual
+// behavior as getOrders() below.
+export const getCustomGenerations = async (): Promise<CustomGeneration[]> => {
+  const response = await apiFetch("/api/custom-generations", { credentials: "include" });
+  await ensureOk(response, "Failed to load saved designs");
+  const payload = await parseJson<{ generations?: CustomGeneration[] }>(response);
+  return payload.generations || [];
 };
 
 export const getAllCollections = async (): Promise<CollectionItem[]> => {

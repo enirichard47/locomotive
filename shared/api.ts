@@ -21,6 +21,7 @@ export interface GenerateMockupRequest {
   brandingStyle: string;
   placement: string;
   designPrompt: string;
+  price: number;
 }
 
 /**
@@ -32,11 +33,34 @@ export interface GenerateMockupResponse {
     front: string;
     back: string;
   };
+  /** Id of the saved row in custom_generations — every successful
+   * generation is saved automatically. Absent when success is false. */
+  generationId?: string;
   error?: string;
   paymentRequired?: boolean;
   remainingTrials?: number | null;
   unlockPriceUsd?: number;
   unlockMessage?: string;
+}
+
+/**
+ * A saved AI mockup generation (Kitchen / Identity Engineering page),
+ * persisted automatically every time a customer generates a design so they
+ * can revisit, order, or tweak it later.
+ */
+export interface CustomGeneration {
+  id: string;
+  frontImageUrl: string;
+  backImageUrl: string;
+  clothingType: string;
+  baseColor: string;
+  fit: string;
+  brandingStyle: string;
+  placement: string;
+  designPrompt: string;
+  price: number;
+  orderId: string | null;
+  createdAt: string;
 }
 
 export interface DesignAccessConfirmResponse {

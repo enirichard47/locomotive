@@ -87,6 +87,9 @@ export default function AdminHeader() {
               <NavLink to="/admin/orders" className={navLinkClasses}>
                 Orders
               </NavLink>
+              <NavLink to="/admin/custom-orders" className={navLinkClasses}>
+                Custom Orders
+              </NavLink>
               <NavLink to="/admin/support" className={(props) => `relative ${navLinkClasses(props)}`}>
                 Support
                 {unreadSupportCount > 0 && (
@@ -146,6 +149,13 @@ export default function AdminHeader() {
                 onClick={() => setIsMenuOpen(false)}
               >
                 Orders
+              </NavLink>
+              <NavLink
+                to="/admin/custom-orders"
+                className={navLinkClasses}
+                onClick={() => setIsMenuOpen(false)}
+              >
+                Custom Orders
               </NavLink>
               <NavLink
                 to="/admin/support"

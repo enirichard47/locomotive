@@ -86,7 +86,7 @@ export default function Footer() {
             <ul className="space-y-4">
               <li>
                 <a
-                  href="#"
+                  href="https://www.instagram.com/thelocomotivestore?stkn=emtiZ29xc3g5bG1u&utm_source=qr"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-sm text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--primary))] transition-colors uppercase tracking-widest"

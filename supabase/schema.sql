@@ -35,6 +35,24 @@ on conflict (id) do update set
   file_size_limit = excluded.file_size_limit,
   allowed_mime_types = excluded.allowed_mime_types;
 
+-- Public bucket for AI-generated custom-design mockups. The image-gen
+-- provider's own URL is not durable (third-party hosting, no permanence
+-- guarantee), so the server downloads and re-hosts each generated mockup
+-- here immediately — nothing sensitive, so public (like `uploads`) rather
+-- than signed-URL private like support-attachments.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'custom-mockups',
+  'custom-mockups',
+  true,
+  10485760,
+  array['image/jpeg', 'image/png', 'image/webp']::text[]
+)
+on conflict (id) do update set
+  public = excluded.public,
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
+
 -- ----------
 -- Enums
 -- ----------
@@ -119,9 +137,14 @@ create table if not exists public.products (
   description text,
   image text,
   price numeric(12,2) not null check (price >= 0),
+  in_stock boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- No-op on a fresh install (already in the CREATE TABLE above); needed to
+-- reconcile a database created before the out-of-stock toggle existed.
+alter table public.products add column if not exists in_stock boolean not null default true;
 
 create table if not exists public.orders (
   id text primary key,
@@ -161,6 +184,26 @@ create table if not exists public.checkout_sessions (
   metadata jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
+);
+
+-- Every AI mockup generated on the Kitchen (Identity Engineering) page is
+-- saved here automatically, so a customer can revisit, order, or tweak a
+-- past design later — not just the one currently on screen. order_id is
+-- filled in once (if ever) the customer actually buys that exact design.
+create table if not exists public.custom_generations (
+  id uuid primary key default gen_random_uuid(),
+  wallet_address text not null,
+  front_image_url text not null,
+  back_image_url text not null,
+  clothing_type text not null,
+  base_color text not null,
+  fit text not null,
+  branding_style text not null,
+  placement text not null,
+  design_prompt text not null,
+  price numeric(12,2) not null check (price >= 0),
+  order_id text references public.orders(id) on delete set null,
+  created_at timestamptz not null default now()
 );
 
 alter table public.orders add column if not exists redspeed_recipient_city_code text;
@@ -287,6 +330,8 @@ create index if not exists idx_collections_source on public.collections(source);
 create index if not exists idx_support_conversations_wallet_address on public.support_conversations(wallet_address);
 create index if not exists idx_support_conversations_status on public.support_conversations(status);
 create index if not exists idx_support_conversations_created_at on public.support_conversations(created_at desc);
+create index if not exists idx_custom_generations_wallet_address on public.custom_generations(wallet_address);
+create index if not exists idx_custom_generations_created_at on public.custom_generations(created_at desc);
 create index if not exists idx_support_messages_conversation_id on public.support_messages(conversation_id);
 create index if not exists idx_support_messages_created_at on public.support_messages(created_at desc);
 -- Composite index so the conversation-list "last message" preview query
@@ -358,6 +403,7 @@ alter table public.checkout_sessions enable row level security;
 alter table public.support_tickets enable row level security;
 alter table public.support_conversations enable row level security;
 alter table public.support_messages enable row level security;
+alter table public.custom_generations enable row level security;
 
 -- Public read for storefront content
 drop policy if exists "collections_public_read" on public.collections;
@@ -420,6 +466,15 @@ with check (false);
 drop policy if exists "support_messages_no_public_access" on public.support_messages;
 create policy "support_messages_no_public_access"
 on public.support_messages
+for all
+to anon, authenticated
+using (false)
+with check (false);
+
+-- Same reasoning as support chat above — server-mediated only.
+drop policy if exists "custom_generations_no_public_access" on public.custom_generations;
+create policy "custom_generations_no_public_access"
+on public.custom_generations
 for all
 to anon, authenticated
 using (false)

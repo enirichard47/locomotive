@@ -141,7 +141,10 @@ export default function AdminOrders() {
     setLoadError(null);
     try {
       const nextOrders = await getOrders();
-      setOrders(nextOrders);
+      // Custom-generated design orders have their own dedicated page (they
+      // need the generated images + full design spec shown, not just
+      // size/color/qty), so they're excluded here to avoid double-listing.
+      setOrders(nextOrders.filter((order) => order.collectionName !== "Custom Made"));
     } catch (error) {
       setLoadError(error instanceof Error ? error.message : "Failed to load orders.");
       setOrders([]);
