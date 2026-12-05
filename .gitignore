@@ -35,6 +35,8 @@ dist-ssr
 .next
 build/
 dist/
+/public/assets/
+/public/index.html
 
 # Dependencies
 node_modules/

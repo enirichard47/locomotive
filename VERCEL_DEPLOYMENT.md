@@ -1,11 +1,11 @@
 # Deploying Locomotive on Vercel
 
-The Vite client is deployed as static files. Requests under `/api` run through the Express app as a Vercel Function. The app does not require an always-running server.
+The Vite client is deployed as static files from `public/`. The root Express app in `index.ts` runs as a Vercel Function and handles `/api` requests. The app does not require an always-running server.
 
 ## Before the first deployment
 
 1. Run `supabase/migrations/20261205000000_wallet_auth_challenges.sql` in the Supabase SQL Editor. The `wallet_auth_challenges` table is required so wallet login works when challenge and verification requests land on different serverless instances. The same table is also included in `supabase/schema.sql` for fresh Supabase projects.
-2. Import this repository into Vercel. The included `vercel.json` sets the client build command and output directory.
+2. Import this repository into Vercel. The included `vercel.json` selects the Express preset and runs `npm run build:vercel`, which builds the Vite client and stages its output in `public/` for Vercel's CDN.
 3. Add the environment variables below to Vercel for Production and Preview as appropriate.
 4. Deploy a Preview and verify wallet sign-in, storefront browsing, checkout/payment callbacks, shipping, support messages and attachments, admin collection image uploads, and mockup generation before moving the production domain.
 
