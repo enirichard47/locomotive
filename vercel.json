@@ -2,21 +2,9 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "express",
   "buildCommand": "npm run build:vercel",
-  "rewrites": [
-    { "source": "/", "destination": "/index.html" },
-    { "source": "/collections/:slug", "destination": "/index.html" },
-    { "source": "/dashboard", "destination": "/index.html" },
-    { "source": "/settings", "destination": "/index.html" },
-    { "source": "/notifications", "destination": "/index.html" },
-    { "source": "/support", "destination": "/index.html" },
-    { "source": "/admin", "destination": "/index.html" },
-    { "source": "/admin/collections", "destination": "/index.html" },
-    { "source": "/admin/orders", "destination": "/index.html" },
-    { "source": "/admin/custom-orders", "destination": "/index.html" },
-    { "source": "/admin/support", "destination": "/index.html" },
-    { "source": "/checkout", "destination": "/index.html" },
-    { "source": "/payment/return", "destination": "/index.html" },
-    { "source": "/identity-engineering", "destination": "/index.html" },
-    { "source": "/merch-designs", "destination": "/index.html" }
-  ]
+  "functions": {
+    "index.ts": {
+      "includeFiles": "public/index.html"
+    }
+  }
 }

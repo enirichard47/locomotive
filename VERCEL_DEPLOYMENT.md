@@ -1,6 +1,6 @@
 # Deploying Locomotive on Vercel
 
-The Vite client is deployed as static files from `public/`. The root Express app in `index.ts` runs as a Vercel Function and handles `/api` requests. The app does not require an always-running server.
+The Vite client is deployed as static files from `public/`. The root Express app in `index.ts` runs as a Vercel Function, handles `/api` requests, and sends the SPA HTML for client-side routes. The app does not require an always-running server.
 
 ## Before the first deployment
 
