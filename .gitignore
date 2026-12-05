@@ -37,6 +37,7 @@ build/
 dist/
 /public/assets/
 /public/index.html
+/vercel-function-assets/
 
 # Dependencies
 node_modules/
