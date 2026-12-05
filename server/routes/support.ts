@@ -437,6 +437,79 @@ const makeAttachmentUploadHandler = (senderType: SupportSenderType): RequestHand
 export const handleUploadSupportAttachment = makeAttachmentUploadHandler("customer");
 export const handleAdminUploadSupportAttachment = makeAttachmentUploadHandler("admin");
 
+const prepareSupportAttachment = (senderType: SupportSenderType): RequestHandler => async (req, res) => {
+  const wallet = normalizeWallet((res.locals.auth as { walletAddress?: string } | undefined)?.walletAddress);
+  const conversationId = paramId(req.params.id);
+  const { type, size } = req.body || {};
+  if (!wallet) return res.status(401).json({ error: "Authentication required" });
+  if (!SUPPORT_ATTACHMENT_ALLOWED_MIME_TYPES.includes(type)) {
+    return res.status(400).json({ error: "Unsupported image type. Use JPEG, PNG, WebP, or GIF." });
+  }
+  if (!Number.isFinite(size) || size <= 0 || size > SUPPORT_ATTACHMENT_MAX_SIZE_BYTES) {
+    return res.status(413).json({ error: "Image must be 5MB or smaller." });
+  }
+
+  const { data: conversation, error } = await loadConversationById(conversationId);
+  if (error) return res.status(500).json({ error: error.message });
+  if (!conversation) return res.status(404).json({ error: "Conversation not found" });
+  if (senderType === "customer" && normalizeWallet(conversation.wallet_address) !== wallet) {
+    return res.status(403).json({ error: "Cannot post to another wallet's conversation" });
+  }
+
+  const messageId = uuidv4();
+  const path = `${conversationId}/${messageId}.${extensionForMimeType(type)}`;
+  const { data, error: signError } = await supabaseServer.storage.from(ATTACHMENT_BUCKET).createSignedUploadUrl(path);
+  if (signError || !data) return res.status(500).json({ error: `Failed to prepare image upload: ${signError?.message || "unknown error"}` });
+  return res.status(201).json({ path, token: data.token, messageId, mimeType: type, size });
+};
+
+const completeSupportAttachment = (senderType: SupportSenderType): RequestHandler => async (req, res) => {
+  const wallet = normalizeWallet((res.locals.auth as { walletAddress?: string } | undefined)?.walletAddress);
+  const conversationId = paramId(req.params.id);
+  const { path, messageId, mimeType, size, message } = req.body || {};
+  if (!wallet) return res.status(401).json({ error: "Authentication required" });
+  if (typeof messageId !== "string" || typeof path !== "string" || path.split("/")[0] !== conversationId || !path.includes(`/${messageId}.`)) {
+    return res.status(400).json({ error: "Invalid uploaded attachment" });
+  }
+  if (!SUPPORT_ATTACHMENT_ALLOWED_MIME_TYPES.includes(mimeType) || !Number.isFinite(size) || size <= 0 || size > SUPPORT_ATTACHMENT_MAX_SIZE_BYTES) {
+    return res.status(400).json({ error: "Invalid attachment details" });
+  }
+
+  const { data: conversation, error: conversationError } = await loadConversationById(conversationId);
+  if (conversationError) return res.status(500).json({ error: conversationError.message });
+  if (!conversation) return res.status(404).json({ error: "Conversation not found" });
+  if (senderType === "customer" && normalizeWallet(conversation.wallet_address) !== wallet) {
+    return res.status(403).json({ error: "Cannot post to another wallet's conversation" });
+  }
+  const rateLimitKey = senderType === "customer" ? `support-message-send:${wallet}` : `support-message-send:admin:${wallet}`;
+  if (isRateLimited(rateLimitKey, senderType === "customer" ? 20 : 60, 60 * 1000)) {
+    return res.status(429).json({ error: "You're sending messages too quickly. Please slow down." });
+  }
+
+  const caption = typeof message === "string" && message.trim() ? message.trim().slice(0, SUPPORT_MESSAGE_MAX_LENGTH) : null;
+  const { data: inserted, error: insertError } = await supabaseServer.from("support_messages").insert({
+    id: messageId,
+    conversation_id: conversationId,
+    sender_type: senderType,
+    sender_wallet: wallet,
+    message: caption,
+    attachment_path: path,
+    attachment_mime_type: mimeType,
+    attachment_size_bytes: size,
+  }).select(MESSAGE_COLUMNS).single();
+  if (insertError) return res.status(500).json({ error: insertError.message });
+
+  const savedMessage = await toMessageWithSignedUrl(inserted as MessageRow);
+  await touchConversation(conversationId, senderType === "customer" && conversation.status === "resolved" ? { status: "open" } : {});
+  await broadcastNewMessage(conversationId, conversation.wallet_address, savedMessage);
+  return res.status(201).json({ message: savedMessage });
+};
+
+export const handlePrepareSupportAttachment = prepareSupportAttachment("customer");
+export const handlePrepareAdminSupportAttachment = prepareSupportAttachment("admin");
+export const handleCompleteSupportAttachment = completeSupportAttachment("customer");
+export const handleCompleteAdminSupportAttachment = completeSupportAttachment("admin");
+
 // ---------------------------------------------------------------------------
 // Customer endpoints
 // ---------------------------------------------------------------------------

@@ -6,6 +6,7 @@ import Footer from "@/components/Footer";
 import ConnectWallet from "@/components/ConnectWallet";
 import { Switch } from "@/components/ui/switch";
 import { useWallet } from "@/contexts/WalletContext";
+import { supabase } from "@/lib/supabase";
 import {
   addAdminCollection,
   deleteAdminCollection,
@@ -285,12 +286,10 @@ export default function AdminCollections() {
       throw new Error("Please upload an image file.");
     }
 
-    const fd = new FormData();
-    fd.append("file", file, file.name);
-
     const response = await fetch("/api/admin/uploads", {
       method: "POST",
-      body: fd,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: file.name, type: file.type, size: file.size }),
       credentials: "include",
     });
 
@@ -300,10 +299,16 @@ export default function AdminCollections() {
       throw new Error(message as string);
     }
 
-    const payload = await response.json() as { url?: string };
-    if (!payload || !payload.url) {
+    const payload = await response.json() as { bucket?: string; path?: string; token?: string; url?: string };
+    if (!payload?.bucket || !payload.path || !payload.token || !payload.url) {
       throw new Error("Upload did not return a file URL.");
     }
+
+    const { error } = await supabase.storage.from(payload.bucket).uploadToSignedUrl(payload.path, payload.token, file, {
+      contentType: file.type,
+      upsert: false,
+    });
+    if (error) throw new Error(`Failed to upload image: ${error.message}`);
 
     return payload.url;
   };

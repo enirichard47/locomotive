@@ -50,6 +50,10 @@ import {
   handleAdminListSupportConversations,
   handleAdminUpdateSupportConversationStatus,
   handleAdminUploadSupportAttachment,
+  handlePrepareSupportAttachment,
+  handlePrepareAdminSupportAttachment,
+  handleCompleteSupportAttachment,
+  handleCompleteAdminSupportAttachment,
   handleCreateSupportConversation,
   handleCreateSupportMessage,
   handleListSupportConversations,
@@ -67,13 +71,13 @@ export function createServer() {
   app.use(cors({ origin: true, credentials: true }));
   app.use(
     express.json({
-      limit: "100mb",
+      limit: "1mb",
       verify: (req, _res, buffer) => {
         (req as express.Request & { rawBody?: Buffer }).rawBody = Buffer.from(buffer);
       },
     }),
   );
-  app.use(express.urlencoded({ extended: true, limit: "100mb" }));
+  app.use(express.urlencoded({ extended: true, limit: "1mb" }));
 
   // Example API routes
   app.get("/api/ping", (_req, res) => {
@@ -133,6 +137,8 @@ export function createServer() {
     requireAuthenticatedSession,
     handleUploadSupportAttachment,
   );
+  app.post("/api/support/conversations/:id/attachment/prepare", requireAuthenticatedSession, handlePrepareSupportAttachment);
+  app.post("/api/support/conversations/:id/attachment/complete", requireAuthenticatedSession, handleCompleteSupportAttachment);
   app.patch(
     "/api/support/conversations/:id/status",
     requireAuthenticatedSession,
@@ -161,6 +167,8 @@ export function createServer() {
     requireAdminSession,
     handleAdminUploadSupportAttachment,
   );
+  app.post("/api/admin/support/conversations/:id/attachment/prepare", requireAdminSession, handlePrepareAdminSupportAttachment);
+  app.post("/api/admin/support/conversations/:id/attachment/complete", requireAdminSession, handleCompleteAdminSupportAttachment);
 
   // Global error handler for oversized payloads and friendly messages
   // This should run after all routes so body-parser errors are caught here.

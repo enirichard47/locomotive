@@ -1,64 +1,31 @@
 import type { RequestHandler } from "express";
-import multer from "multer";
+import { randomUUID } from "crypto";
 import { supabaseServer } from "../supabase";
-import { v4 as uuidv4 } from "uuid";
 
-const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 50 * 1024 * 1024 } }); // 50 MB
+const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
 
-// POST /api/admin/uploads - multipart form with `file` field
-export const handleAdminFileUpload: RequestHandler = (req, res, next) => {
-  // use multer to parse the multipart body
-  const single = upload.single("file");
-  single(req as any, res as any, async (err: any) => {
-    if (err) {
-      if (err.code === "LIMIT_FILE_SIZE") {
-        return res.status(413).json({ error: "Uploaded file is too large (max 50MB)." });
-      }
-      return res.status(400).json({ error: err.message || "Failed to parse uploaded file." });
-    }
+export const handleAdminFileUpload: RequestHandler = async (req, res) => {
+  const { name, type, size } = req.body || {};
+  if (typeof type !== "string" || !type.startsWith("image/")) {
+    return res.status(400).json({ error: "Please upload an image file." });
+  }
+  if (!Number.isFinite(size) || size <= 0 || size > MAX_UPLOAD_BYTES) {
+    return res.status(413).json({ error: "Uploaded file is too large (max 50MB)." });
+  }
 
-    const file = (req as any).file as { buffer: Buffer; originalname: string; mimetype: string } | undefined;
-    if (!file || !file.buffer) {
-      return res.status(400).json({ error: "Missing file upload in 'file' field." });
-    }
+  const bucket = process.env.SUPABASE_UPLOADS_BUCKET || "uploads";
+  const extension = typeof name === "string" && /\.[a-z0-9]{1,10}$/i.test(name)
+    ? name.split(".").pop()!.toLowerCase()
+    : "img";
+  const path = `public/${randomUUID()}.${extension}`;
 
-    // choose bucket name - ensure this bucket exists in your Supabase storage
-    const bucket = process.env.SUPABASE_UPLOADS_BUCKET || "uploads";
-    const extension = (file.originalname || "").split(".").pop() || "bin";
-    const filename = `${uuidv4()}.${extension}`;
-    const path = `public/${filename}`;
+  const { data, error } = await supabaseServer.storage.from(bucket).createSignedUploadUrl(path);
+  if (error || !data) {
+    return res.status(500).json({ error: `Failed to prepare upload: ${error?.message || "unknown error"}` });
+  }
 
-    try {
-      let { error: uploadError } = await supabaseServer.storage
-        .from(bucket)
-        .upload(path, file.buffer, { contentType: file.mimetype, upsert: false });
-
-      if (uploadError && /bucket not found/i.test(uploadError.message)) {
-        const { error: createBucketError } = await supabaseServer.storage.createBucket(bucket, {
-          public: true,
-          fileSizeLimit: "50MB",
-          allowedMimeTypes: ["image/*"],
-        });
-
-        if (!createBucketError || /already exists/i.test(createBucketError.message)) {
-          ({ error: uploadError } = await supabaseServer.storage
-            .from(bucket)
-            .upload(path, file.buffer, { contentType: file.mimetype, upsert: false }));
-        }
-      }
-
-      if (uploadError) {
-        return res.status(500).json({ error: `Failed to store file in Supabase: ${uploadError.message}` });
-      }
-
-      const { data } = supabaseServer.storage.from(bucket).getPublicUrl(path);
-      const publicUrl = data?.publicUrl || "";
-
-      return res.status(201).json({ url: publicUrl });
-    } catch (error) {
-      return res.status(500).json({ error: error instanceof Error ? error.message : String(error) });
-    }
-  });
+  const { data: publicData } = supabaseServer.storage.from(bucket).getPublicUrl(path);
+  return res.status(201).json({ bucket, path, token: data.token, url: publicData.publicUrl });
 };
 
 export default handleAdminFileUpload;

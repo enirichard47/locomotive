@@ -5,6 +5,7 @@ import type {
   SupportMessage,
 } from "@shared/api";
 import { apiFetch, ensureOk } from "./storefront";
+import { supabase } from "./supabase";
 
 export const SUPPORT_MESSAGE_MAX_LENGTH = 4000;
 export const SUPPORT_ATTACHMENT_MAX_SIZE_BYTES = 5 * 1024 * 1024;
@@ -88,19 +89,28 @@ export const sendSupportMessage = async (conversationId: string, message: string
 };
 
 const uploadAttachment = async (endpoint: string, file: File, caption?: string): Promise<SupportMessage> => {
-  const formData = new FormData();
-  formData.append("file", file);
-  if (caption?.trim()) {
-    formData.append("message", caption.trim());
-  }
-  // No Content-Type header here on purpose — the browser sets the correct
-  // multipart boundary itself; setting it manually breaks the upload.
-  const response = await apiFetch(endpoint, {
+  if (!SUPPORT_ATTACHMENT_ALLOWED_MIME_TYPES.includes(file.type)) throw new Error("Unsupported image type. Use JPEG, PNG, WebP, or GIF.");
+  if (!file.size || file.size > SUPPORT_ATTACHMENT_MAX_SIZE_BYTES) throw new Error("Image must be 5MB or smaller.");
+  const prepare = await apiFetch(`${endpoint}/prepare`, {
     method: "POST",
-    body: formData,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ type: file.type, size: file.size }),
     credentials: "include",
   });
-  await ensureOk(response, "Failed to upload image");
+  await ensureOk(prepare, "Failed to prepare image upload");
+  const signed = await parseJson<{ path: string; token: string; messageId: string; mimeType: string; size: number }>(prepare);
+  const { error: uploadError } = await supabase.storage.from("support-attachments").uploadToSignedUrl(signed.path, signed.token, file, {
+    contentType: file.type,
+    upsert: false,
+  });
+  if (uploadError) throw new Error(`Failed to upload image: ${uploadError.message}`);
+  const response = await apiFetch(`${endpoint}/complete`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...signed, message: caption?.trim() || undefined }),
+    credentials: "include",
+  });
+  await ensureOk(response, "Failed to save uploaded image");
   const payload = await parseJson<{ message: SupportMessage }>(response);
   return payload.message;
 };

@@ -2,6 +2,7 @@ import { createHmac, randomBytes, timingSafeEqual } from "crypto";
 import type { Request, RequestHandler } from "express";
 import bs58 from "bs58";
 import nacl from "tweetnacl";
+import { supabaseServer } from "../supabase";
 
 const AUTH_COOKIE_NAME = "locomotive_auth";
 const CHALLENGE_TTL_MS = 5 * 60 * 1000;
@@ -10,30 +11,14 @@ const ADMIN_WALLET_ADDRESS =
   (process.env.ADMIN_WALLET_ADDRESS || "4LFaS625N8PjCC1zTyYEdrfvVrEHWTGuhe1dWxRhPcau").trim();
 const AUTH_SESSION_SECRET = process.env.AUTH_SESSION_SECRET || "dev-insecure-auth-secret";
 
-type PendingChallenge = {
-  walletAddress: string;
-  expiresAt: number;
-};
-
 type SessionPayload = {
   walletAddress: string;
   isAdmin: boolean;
   expiresAt: number;
 };
 
-const pendingChallenges = new Map<string, PendingChallenge>();
-
 const sanitizeWalletAddress = (value?: string | null) =>
   (value ?? "").replace(/\s+/g, "").trim();
-
-const cleanupExpiredChallenges = () => {
-  const now = Date.now();
-  for (const [nonce, challenge] of pendingChallenges.entries()) {
-    if (challenge.expiresAt <= now) {
-      pendingChallenges.delete(nonce);
-    }
-  }
-};
 
 const toBase64Url = (value: Buffer | string) =>
   Buffer.from(value)
@@ -141,8 +126,7 @@ export const requireAdminSession: RequestHandler = (req, res, next) => {
   next();
 };
 
-export const handleAuthChallenge: RequestHandler = (req, res) => {
-  cleanupExpiredChallenges();
+export const handleAuthChallenge: RequestHandler = async (req, res) => {
 
   const walletAddress = sanitizeWalletAddress(req.body?.walletAddress);
 
@@ -151,18 +135,24 @@ export const handleAuthChallenge: RequestHandler = (req, res) => {
   }
 
   const nonce = randomBytes(16).toString("hex");
-  pendingChallenges.set(nonce, {
-    walletAddress,
-    expiresAt: Date.now() + CHALLENGE_TTL_MS,
+  const expiresAt = new Date(Date.now() + CHALLENGE_TTL_MS).toISOString();
+  await supabaseServer.from("wallet_auth_challenges").delete().lt("expires_at", new Date().toISOString());
+  const { error } = await supabaseServer.from("wallet_auth_challenges").insert({
+    nonce,
+    wallet_address: walletAddress,
+    expires_at: expiresAt,
   });
+  if (error) {
+    console.error("Failed to save wallet auth challenge", error.message);
+    return res.status(500).json({ error: "Unable to start wallet authentication" });
+  }
 
   const message = createChallengeMessage(walletAddress, nonce);
 
   return res.status(200).json({ nonce, message, expiresInMs: CHALLENGE_TTL_MS });
 };
 
-export const handleAuthVerify: RequestHandler = (req, res) => {
-  cleanupExpiredChallenges();
+export const handleAuthVerify: RequestHandler = async (req, res) => {
 
   const walletAddress = sanitizeWalletAddress(req.body?.walletAddress);
   const nonce = typeof req.body?.nonce === "string" ? req.body.nonce.trim() : "";
@@ -172,15 +162,21 @@ export const handleAuthVerify: RequestHandler = (req, res) => {
     return res.status(400).json({ error: "walletAddress, nonce, and signature are required" });
   }
 
-  const challenge = pendingChallenges.get(nonce);
+  const { data: challenge, error: challengeError } = await supabaseServer
+    .from("wallet_auth_challenges")
+    .select("wallet_address, expires_at")
+    .eq("nonce", nonce)
+    .maybeSingle();
+  if (challengeError) {
+    return res.status(500).json({ error: "Unable to verify wallet authentication" });
+  }
 
-  if (!challenge || challenge.expiresAt <= Date.now()) {
-    pendingChallenges.delete(nonce);
+  if (!challenge || new Date(challenge.expires_at).getTime() <= Date.now()) {
+    if (challenge) await supabaseServer.from("wallet_auth_challenges").delete().eq("nonce", nonce);
     return res.status(401).json({ error: "Challenge expired or invalid" });
   }
 
-  if (challenge.walletAddress !== walletAddress) {
-    pendingChallenges.delete(nonce);
+  if (challenge.wallet_address !== walletAddress) {
     return res.status(401).json({ error: "Challenge does not match wallet" });
   }
 
@@ -193,18 +189,27 @@ export const handleAuthVerify: RequestHandler = (req, res) => {
     signature = new Uint8Array(Buffer.from(signatureBase64, "base64"));
     publicKey = bs58.decode(walletAddress);
   } catch {
-    pendingChallenges.delete(nonce);
     return res.status(400).json({ error: "Invalid signature payload" });
   }
 
   const isValidSignature = nacl.sign.detached.verify(messageBytes, signature, publicKey);
 
   if (!isValidSignature) {
-    pendingChallenges.delete(nonce);
     return res.status(401).json({ error: "Invalid wallet signature" });
   }
 
-  pendingChallenges.delete(nonce);
+  // Atomic consume prevents the same signed challenge from creating multiple sessions.
+  const { data: consumed, error: consumeError } = await supabaseServer
+    .from("wallet_auth_challenges")
+    .delete()
+    .eq("nonce", nonce)
+    .eq("wallet_address", walletAddress)
+    .gt("expires_at", new Date().toISOString())
+    .select("nonce")
+    .maybeSingle();
+  if (consumeError || !consumed) {
+    return res.status(401).json({ error: "Challenge expired or already used" });
+  }
 
   const isAdmin = walletAddress.toLowerCase() === ADMIN_WALLET_ADDRESS.toLowerCase();
   const session: SessionPayload = {
