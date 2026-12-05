@@ -97,7 +97,7 @@ export default function Header() {
               </NavLink>
             )}
             <NavLink to="/merch-designs" className={navLinkClasses}>
-              The Archive
+              Collections
             </NavLink>
             <NavLink to="/identity-engineering" className={navLinkClasses}>
               The Kitchen
@@ -174,7 +174,7 @@ export default function Header() {
               </NavLink>
             )}
             <NavLink to="/merch-designs" className={navLinkClasses} onClick={() => setIsMenuOpen(false)}>
-              The Archive
+              Collections
             </NavLink>
             <NavLink to="/identity-engineering" className={navLinkClasses} onClick={() => setIsMenuOpen(false)}>
               The Kitchen

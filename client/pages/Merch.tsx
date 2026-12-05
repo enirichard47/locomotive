@@ -95,8 +95,8 @@ export default function Merch() {
                 </div>
                 
                 <h1 className="font-serif text-5xl xs:text-6xl sm:text-[10vw] font-normal leading-[0.85] tracking-tighter uppercase text-black mb-16">
-                  Signature <br />
-                  <span className="italic text-gray-600 font-light pr-4">Archive</span>
+                  <span className="signature-word">Signature</span> <br />
+                  <span className="italic text-gray-600 font-light pr-4 whitespace-nowrap">Collection</span>
                 </h1>
                 
                 <div className="max-w-xl mx-auto border-l border-gray-300 pl-12 py-4 text-left mb-20">

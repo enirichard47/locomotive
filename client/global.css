@@ -123,6 +123,11 @@
     font-family: 'Inclusive Sans', sans-serif !important;
   }
 
+  .signature-word {
+    font-family: inherit !important;
+    white-space: nowrap;
+  }
+
   /* Force headers to use Super Bubble */
   :where(h1, h2, h3, h4, h5, h6, .section-heading) {
     font-family: 'Super Bubble', cursive, sans-serif !important;

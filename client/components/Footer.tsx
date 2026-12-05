@@ -31,7 +31,7 @@ export default function Footer() {
             <ul className="space-y-4">
               <li>
                 <Link to="/merch-designs" className="text-sm text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--primary))] transition-colors uppercase tracking-widest">
-                  The Archive
+                  Collections
                 </Link>
               </li>
               <li>
