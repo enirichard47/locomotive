@@ -1,18 +1,18 @@
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
-import { handleDemo } from "./routes/demo";
-import { handleGenerateMockup } from "./routes/generate-mockup";
-import { handleGetCustomGeneration, handleListCustomGenerations } from "./routes/custom-generations";
-import { handleCreateSupportTicket } from "./routes/support-ticket";
-import { handleHealthCheck } from "./routes/health-check";
+import { handleDemo } from "./routes/demo.js";
+import { handleGenerateMockup } from "./routes/generate-mockup.js";
+import { handleGetCustomGeneration, handleListCustomGenerations } from "./routes/custom-generations.js";
+import { handleCreateSupportTicket } from "./routes/support-ticket.js";
+import { handleHealthCheck } from "./routes/health-check.js";
 import {
   handleCreateCollection,
   handleDeleteCollection,
   handleGetCollectionBySlug,
   handleGetCollections,
   handleUpdateCollection,
-} from "./routes/collections";
+} from "./routes/collections.js";
 import {
   handleCreateOrder,
   handleClearAllOrders,
@@ -20,23 +20,23 @@ import {
   handleConfirmPaidOrder,
   handleUpdateOrderStatus,
   handleAdminResendRedspeedPickup,
-} from "./routes/orders";
+} from "./routes/orders.js";
 import {
   handleCreateDogemeatSession,
   handleDogemeatWebhook,
-} from "./routes/dogemeatpay";
+} from "./routes/dogemeatpay.js";
 import {
   handleConfirmDesignAccessPayment,
   handleGetDesignAccessStatus,
-} from "./routes/design-access";
-import { handleAdminFileUpload } from "./routes/uploads";
+} from "./routes/design-access.js";
+import { handleAdminFileUpload } from "./routes/uploads.js";
 import {
   handleGetRedspeedCities,
   handleGetRedspeedDeliveryFee,
   handleGetRedspeedDeliveryTowns,
   handleGetRedspeedPickupTypes,
   handleTrackRedspeedShipment,
-} from "./routes/redspeed";
+} from "./routes/redspeed.js";
 import {
   handleAuthChallenge,
   handleAuthLogout,
@@ -44,7 +44,7 @@ import {
   handleAuthVerify,
   requireAdminSession,
   requireAuthenticatedSession,
-} from "./routes/auth";
+} from "./routes/auth.js";
 import {
   handleAdminCreateSupportMessage,
   handleAdminListSupportConversations,
@@ -62,7 +62,7 @@ import {
   handleMarkSupportMessageRead,
   handleUpdateSupportConversationStatus,
   handleUploadSupportAttachment,
-} from "./routes/support";
+} from "./routes/support.js";
 
 export function createServer() {
   const app = express();

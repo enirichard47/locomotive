@@ -1,5 +1,5 @@
 import { RequestHandler } from "express";
-import { supabaseServer } from "../supabase";
+import { supabaseServer } from "../supabase.js";
 
 const isMissingTableError = (error: { code?: string; message?: string } | null) =>
   Boolean(error && (error.code === "PGRST205" || /Could not find the table/i.test(error.message || "")));

@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "crypto";
 import type { Request, RequestHandler } from "express";
-import { supabaseServer } from "../supabase";
-import { createRedspeedShipmentForOrder } from "./redspeed";
+import { supabaseServer } from "../supabase.js";
+import { createRedspeedShipmentForOrder } from "./redspeed.js";
 
 const DOGEMEATPAY_API_BASE_URL = (process.env.DOGEMEATPAY_API_BASE_URL || "https://api.dogemeatpay.info/v1").replace(/\/$/, "");
 const DOGEMEATPAY_API_KEY = (

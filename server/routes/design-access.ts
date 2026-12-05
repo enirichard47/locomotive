@@ -1,11 +1,11 @@
 import type { RequestHandler } from "express";
-import { fetchDogemeatSession, isSuccessfulDogemeatPayment } from "./dogemeatpay";
+import { fetchDogemeatSession, isSuccessfulDogemeatPayment } from "./dogemeatpay.js";
 import {
   getOrCreateMockupAccessState,
   markMockupAccessPaid,
   resolveDesignWhatsAppUrl,
   MOCKUP_TRIAL_LIMIT,
-} from "../lib/mockup-access";
+} from "../lib/mockup-access.js";
 
 export const handleGetDesignAccessStatus: RequestHandler = async (req, res) => {
   const auth = res.locals.auth as { walletAddress?: string } | undefined;

@@ -1,6 +1,6 @@
 import type { RequestHandler } from "express";
 import { randomUUID } from "crypto";
-import { supabaseServer } from "../supabase";
+import { supabaseServer } from "../supabase.js";
 
 const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
 

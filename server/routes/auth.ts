@@ -2,7 +2,7 @@ import { createHmac, randomBytes, timingSafeEqual } from "crypto";
 import type { Request, RequestHandler } from "express";
 import bs58 from "bs58";
 import nacl from "tweetnacl";
-import { supabaseServer } from "../supabase";
+import { supabaseServer } from "../supabase.js";
 
 const AUTH_COOKIE_NAME = "locomotive_auth";
 const CHALLENGE_TTL_MS = 5 * 60 * 1000;

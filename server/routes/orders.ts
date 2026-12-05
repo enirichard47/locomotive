@@ -1,7 +1,7 @@
 import { RequestHandler } from "express";
-import { supabaseServer } from "../supabase";
-import { fetchDogemeatSession, fetchStoredCheckoutSession, isSuccessfulDogemeatPayment } from "./dogemeatpay";
-import { createRedspeedShipmentForOrder } from "./redspeed";
+import { supabaseServer } from "../supabase.js";
+import { fetchDogemeatSession, fetchStoredCheckoutSession, isSuccessfulDogemeatPayment } from "./dogemeatpay.js";
+import { createRedspeedShipmentForOrder } from "./redspeed.js";
 
 type OrderRow = {
   id: string;

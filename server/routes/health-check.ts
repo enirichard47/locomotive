@@ -1,5 +1,5 @@
 import { RequestHandler } from "express";
-import { supabaseServer } from "../supabase";
+import { supabaseServer } from "../supabase.js";
 
 export const handleHealthCheck: RequestHandler = async (req, res) => {
   try {

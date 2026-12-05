@@ -1,7 +1,7 @@
 import { RequestHandler } from "express";
 import crypto from "node:crypto";
-import { consumeMockupTrial } from "../lib/mockup-access";
-import { supabaseServer } from "../supabase";
+import { consumeMockupTrial } from "../lib/mockup-access.js";
+import { supabaseServer } from "../supabase.js";
 
 const MOCKUP_BUCKET = "custom-mockups";
 

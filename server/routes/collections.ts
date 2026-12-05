@@ -1,6 +1,6 @@
 import { RequestHandler } from "express";
-import { supabaseServer } from "../supabase";
-import { getDefaultFeaturedItems } from "../../shared/collections";
+import { supabaseServer } from "../supabase.js";
+import { getDefaultFeaturedItems } from "../../shared/collections.js";
 
 type CollectionRow = {
   id: string;

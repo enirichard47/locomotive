@@ -1,4 +1,4 @@
-import { supabaseServer } from "../supabase";
+import { supabaseServer } from "../supabase.js";
 
 export const MOCKUP_TRIAL_LIMIT = 3;
 

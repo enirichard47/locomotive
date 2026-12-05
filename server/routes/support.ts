@@ -1,8 +1,8 @@
 import type { RequestHandler } from "express";
 import multer from "multer";
 import { v4 as uuidv4 } from "uuid";
-import { supabaseServer } from "../supabase";
-import { isRateLimited } from "../lib/rate-limit";
+import { supabaseServer } from "../supabase.js";
+import { isRateLimited } from "../lib/rate-limit.js";
 import type {
   SupportConversation,
   SupportConversationCreateRequest,
