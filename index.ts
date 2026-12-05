@@ -1,4 +1,8 @@
+import express from "express";
 import { createServer } from "./server/index";
 
-// Vercel detects this root Express export and runs it as a serverless function.
-export default createServer();
+// Vercel detects the direct Express import and deploys this app as a function.
+const app = express();
+app.use(createServer());
+
+export default app;
