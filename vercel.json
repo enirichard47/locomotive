@@ -4,7 +4,10 @@
   "buildCommand": "npm run build:vercel",
   "functions": {
     "index.ts": {
-      "includeFiles": "public/index.html"
+      "includeFiles": [
+        "public/index.html",
+        "public/assets/**"
+      ]
     }
   }
 }
